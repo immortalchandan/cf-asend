@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CF Ascend: The System — Solo Leveling Codeforces Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            void: {
+              950: '#050811',
+              900: '#090f1e',
+              850: '#0e172a',
+              800: '#15223b',
+              700: '#1f3154'
+            },
+            sys: {
+              cyan: '#00e5ff',
+              blue: '#38bdf8',
+              monarch: '#a855f7'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(0, 229, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.08), transparent 38%);
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .sys-panel {
+      background: linear-gradient(180deg, rgba(14, 23, 42, 0.92) 0%, rgba(9, 15, 30, 0.96) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.04), inset 0 1px 0 rgba(0, 229, 255, 0.08);
+    }
+    .sys-panel-monarch {
+      background: linear-gradient(180deg, rgba(24, 16, 46, 0.92) 0%, rgba(11, 13, 28, 0.96) 100%);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.08);
+    }
+    .sys-glow-text { text-shadow: 0 0 12px rgba(0, 229, 255, 0.45); }
+    .nav-btn.active {
+      background: rgba(0, 229, 255, 0.12);
+      color: #00e5ff;
+      border-color: rgba(0, 229, 255, 0.45);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #090f1e; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #1f3154; border-radius: 9999px; }
+    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 10px rgba(0,229,255,0.25); } 50% { box-shadow: 0 0 22px rgba(0,229,255,0.55); } }
+    .sys-pulse { animation: pulseGlow 2.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-cyan-100 overflow-x-hidden">
+
+  <!-- [SYSTEM] Holographic Alert Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+    <div id="modal-content" class="sys-panel rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl border border-cyan-400/35"></div>
+  </div>
+
+  <!-- Top System Header -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-void-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-sky-500 to-purple-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+          <i data-lucide="crown" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-base tracking-tight text-white sys-glow-text">CF ASCEND</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">SYSTEM</span>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+            <span id="hdr-rank-badge" class="text-cyan-300 font-bold">B-RANK HUNTER</span>
+            <span>·</span>
+            <span id="hdr-lvl-text">LV. 12</span>
+            <div class="w-16 h-1.5 rounded-full bg-void-800 overflow-hidden hidden sm:block">
+              <div id="hdr-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-purple-500 transition-all duration-300" style="width: 45%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Codeforces Handle Sync -->
+      <form id="handle-form" class="flex items-center gap-2 flex-1 max-w-sm">
+        <div class="relative flex-1">
+          <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="handle-input" type="text" placeholder="CF Handle (e.g. tourist)" value="demo_expert"
+            class="w-full pl-8 pr-2.5 py-1.5 text-xs sm:text-sm font-mono rounded-lg bg-void-900 border border-cyan-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
+        </div>
+        <button id="sync-btn" type="submit"
+          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 transition flex items-center gap-1.5 shrink-0">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Sync CF</span>
+        </button>
+      </form>
+
+      <!-- Cloud Auth / Multi-User & ICPC -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="cloud-auth-btn" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-purple-500/40 text-xs font-medium text-purple-200 flex items-center gap-1.5 transition">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="cloud-btn-label" class="hidden sm:inline">Cloud / Hunters</span>
+        </button>
+        <button id="team-mode-btn" type="button" title="ICPC 3-Hunter Raid Party"
+          class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-void-900 hover:bg-void-800 text-slate-300 border border-slate-700/80 transition hidden lg:flex items-center gap-1">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+          <span>Party</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg bg-void-900 border border-slate-800 text-slate-300" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div id="nav-bar" class="hidden md:block border-t border-cyan-500/15 bg-void-950/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap md:flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-thin">
+        <button data-tab="dashboard" class="nav-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Hunter Status
+        </button>
+        <button data-tab="arena" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="swords" class="w-3.5 h-3.5"></i> Dungeon Gates
+        </button>
+        <button data-tab="practice" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="ghost" class="w-3.5 h-3.5"></i> Queue, SRS &amp; Shadows
+        </button>
+        <button data-tab="drills" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> Trials &amp; Skill Tree
+        </button>
+        <button data-tab="analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Guild &amp; ROI Lab
+        </button>
+        <button data-tab="studio" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Visualizer &amp; Journal
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Live Sync / System Banner -->
+    <div id="sync-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border"></div>
+
+    <!-- ==================== TAB 1: HUNTER STATUS & DAILY QUEST ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+
+      <!-- Solo Leveling Daily Quest + RPG Hunter Status Window -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Daily Quest: Preparation to Become Strong -->
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 flex flex-col justify-between gap-4 border-cyan-400/35">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] font-bold tracking-widest uppercase">DAILY QUEST</span>
+                <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Preparation to Become Strong</h2>
+              </div>
+              <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="text-amber-300 flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i> <strong id="dq-streak">6</strong>d</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-cyan-300" id="dq-countdown">10:30:00 left</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Complete all 4 daily objectives before midnight to claim <strong class="text-cyan-300">+250 XP &amp; +3 Stat Points</strong> and avoid the Penalty Zone.</p>
+
+            <!-- Daily Problem Highlight + 4 Quest Objectives -->
+            <div id="daily-quest-list" class="space-y-2"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cyan-500/15">
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              <span>Streak Shields: <strong id="streak-shields" class="text-emerald-300 font-mono">2</strong></span>
+            </div>
+            <button id="claim-dq-btn" type="button" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:bg-void-800 disabled:text-slate-500 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="claim-dq-label">Complete All 4 to Claim</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hunter Status & Allocatable RPG Attributes -->
+        <div class="sys-panel-monarch rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300">STATUS WINDOW</span>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <h2 id="status-handle" class="text-lg font-extrabold text-white font-mono">demo_expert</h2>
+                  <span id="status-rank-pill" class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 font-mono text-[11px] font-bold">B-RANK</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] font-mono text-slate-400">LEVEL</div>
+                <div id="status-level" class="text-2xl font-extrabold font-mono text-cyan-300 sys-glow-text">12</div>
+              </div>
+            </div>
+
+            <!-- XP Bar -->
+            <div class="mb-3">
+              <div class="flex justify-between text-[11px] font-mono mb-1">
+                <span class="text-slate-400">XP Progress</span>
+                <span id="status-xp-text" class="text-cyan-300">450 / 1000 XP</span>
+              </div>
+              <div class="h-2 rounded-full bg-void-950 border border-slate-800 overflow-hidden">
+                <div id="status-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 via-sky-400 to-purple-500 transition-all duration-300" style="width: 45%"></div>
+              </div>
+            </div>
+
+            <!-- Equipable Title -->
+            <div class="flex items-center justify-between gap-2 mb-3 text-xs">
+              <span class="text-slate-400">Equipped Title:</span>
+              <select id="title-select" class="bg-void-950 border border-purple-500/35 rounded-lg px-2 py-1 text-xs text-purple-200 font-semibold focus:outline-none"></select>
+            </div>
+
+            <!-- Allocatable Attributes -->
+            <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+              <span class="text-slate-400 uppercase">Hunter Attributes</span>
+              <span class="text-amber-300">Available Points: <strong id="unspent-pts" class="text-sm">3</strong></span>
+            </div>
+            <div id="rpg-stats-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-purple-500/20 text-center text-[11px]">
+            <div class="p-2 rounded-lg bg-void-950/80 border border-slate-800">
+              <div class="text-slate-400 text-[10px]">CF Rating</div>
+              <div id="kpi-cf-rating" class="font-mono font-bold text-white text-sm">1642</div>
+            </div>
+            <div class="p-2 rounded-lg bg-void-950/80 border border-slate-800">
+              <div class="text-slate-400 text-[10px]">Ladder</div>
+              <div id="kpi-ladder-level" class="font-mono font-bold text-amber-300 text-sm">Lvl 34</div>
+            </div>
+            <div class="p-2 rounded-lg bg-void-950/80 border border-slate-800">
+              <div class="text-slate-400 text-[10px]">ZPD Offset</div>
+              <div id="kpi-zpd" class="font-mono font-bold text-emerald-300 text-sm">+85</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skill Vector Radar + Observation vs Execution -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Multi-Dimensional Skill Vector</h2>
+              <p class="text-xs text-slate-400">Time-decay weighted effective rating vs. all-time peak across core tags</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <select id="explanation-style-select" class="bg-void-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none">
+                <option value="examples">Hints: Examples</option>
+                <option value="proof">Hints: Proofs</option>
+                <option value="code">Hints: Code-First</option>
+              </select>
+              <label class="text-xs text-slate-400 flex items-center gap-1.5 cursor-pointer">
+                <input id="toggle-decay-overlay" type="checkbox" checked class="rounded bg-void-950 border-slate-700 text-cyan-400" />
+                <span>Decay</span>
+              </label>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="radar-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Observation vs. Execution Split</h2>
+            <p class="text-xs text-slate-400 mb-3">Diagnoses idea speed vs. bug-free coding accuracy</p>
+            <div id="obs-exec-list" class="space-y-2.5"></div>
+          </div>
+          <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3">
+            <div class="flex items-center gap-2 text-xs font-semibold text-amber-300 mb-1">
+              <i data-lucide="clock-alert" class="w-4 h-4"></i> Forgetting-Curve Decay Alerts
+            </div>
+            <div id="decay-alerts" class="text-xs text-amber-100/90 space-y-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Forensics + Language Coaching + Weekly Narrative -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-4">
+          <h2 class="text-sm font-bold text-white">Verdict &amp; Error Forensics</h2>
+          <p class="text-xs text-slate-400 mb-3">Archetype: <strong id="kpi-archetype" class="text-cyan-300">Fast Sprinter</strong></p>
+          <div class="relative h-44 w-full">
+            <canvas id="verdict-chart"></canvas>
+          </div>
+          <div id="forensics-insight" class="mt-3 text-xs text-slate-300 bg-void-950/90 rounded-lg p-2.5 border border-slate-800"></div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-white">Language-Aware Coaching</h2>
+              <span id="primary-lang-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">GNU C++20</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Pitfalls detected from your verdict patterns</p>
+            <div id="lang-pitfalls" class="space-y-2 text-xs"></div>
+          </div>
+          <button id="open-micro-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i> Launch 15-Min Instant Dungeon
+          </button>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-white">Weekly Growth Narrative</h2>
+              <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300">System Report</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Synthesized coaching memo</p>
+            <div id="growth-narrative" class="space-y-2.5 text-xs text-slate-300"></div>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+            <span>Tilt Guard: <strong class="text-emerald-400">Optimal</strong></span>
+            <button id="goto-arena-cta" type="button" class="text-cyan-400 hover:text-cyan-300 font-bold">Enter Dungeon Gate →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DUNGEON GATES (MASHUP ARENA) ==================== -->
+    <section id="tab-arena" class="tab-panel hidden space-y-6">
+      <div class="sys-panel rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="swords" class="w-4 h-4 text-cyan-400"></i> Dungeon Gates (Adaptive Mashup Arena)
+            </h2>
+            <p class="text-xs text-slate-400">Clear calibrated gates to earn XP, upgrade your Ascend Ladder, and extract Shadow soldiers</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-void-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input id="tag-blind-toggle" type="checkbox" checked class="rounded text-cyan-400 bg-void-950 border-slate-700" />
+              <span>Tag-Blind</span>
+            </label>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-void-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
+              <input id="ghost-race-toggle" type="checkbox" checked class="rounded text-purple-400 bg-void-950 border-slate-700" />
+              <span>Shadow Ghost</span>
+            </label>
+            <button id="export-cc-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> Comp. Companion
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="mashup-modes">
+          <button data-mode="balanced" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-cyan-500/15 border-cyan-400/50 text-cyan-200">
+            <div class="text-xs font-bold">Blue Gate (Div.2)</div>
+            <div class="text-[10px] text-slate-400">120m · Balanced</div>
+          </button>
+          <button data-mode="weakness" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-rose-500/40">
+            <div class="text-xs font-bold text-rose-300">Red Gate (Weak)</div>
+            <div class="text-[10px] text-slate-400">1.5× XP · Low tags</div>
+          </button>
+          <button data-mode="speed" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="text-xs font-bold">Speed Dungeon</div>
+            <div class="text-[10px] text-slate-400">60m · AGI drill</div>
+          </button>
+          <button data-mode="survival" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-rose-500/40">
+            <div class="text-xs font-bold text-amber-300">Demon Castle</div>
+            <div class="text-[10px] text-slate-400">3 lives · Survival</div>
+          </button>
+          <button data-mode="warmup" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="text-xs font-bold">Instant Dungeon</div>
+            <div class="text-[10px] text-slate-400">20m · 2 probs</div>
+          </button>
+          <button data-mode="duel" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-purple-500/40">
+            <div class="text-xs font-bold text-purple-300">1v1 Hunter Duel</div>
+            <div class="text-[10px] text-slate-400">Match opponent</div>
+          </button>
+        </div>
+
+        <div id="duel-bar" class="hidden space-y-3 bg-void-950 p-3.5 rounded-xl border border-purple-500/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-bold">ONLINE 1v1 REALTIME</span>
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+                <input id="duel-lockout-toggle" type="checkbox" checked class="rounded bg-void-900 border-slate-700 text-purple-400" />
+                <span>Lockout Mode (First AC claims slot)</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="duel-create-btn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs transition">Create Room</button>
+              <input id="duel-code-input" type="text" placeholder="Room Code (e.g. GATE-7X4K)" maxlength="10"
+                class="w-40 px-2.5 py-1.5 text-xs font-mono uppercase rounded-lg bg-void-900 border border-slate-700 text-slate-100 focus:outline-none focus:border-purple-400" />
+              <button id="duel-join-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition">Join Room</button>
+            </div>
+          </div>
+          <div id="duel-room-status" class="hidden p-3 rounded-xl bg-void-900/90 border border-purple-500/30 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800/80">
+          <div class="flex items-center gap-4">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Gate Timer</div>
+              <div id="arena-timer" class="text-2xl sm:text-3xl font-mono font-bold text-white">02:00:00</div>
+            </div>
+            <div class="h-9 w-px bg-slate-800"></div>
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Projected Perf / Delta</div>
+              <div class="flex items-baseline gap-2">
+                <span id="arena-perf" class="text-xl font-mono font-bold text-cyan-400">1642</span>
+                <span id="arena-delta" class="text-xs font-mono font-semibold text-slate-400">(+0)</span>
+              </div>
+            </div>
+            <div id="survival-lives-wrap" class="hidden">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">HP</div>
+              <div id="survival-lives" class="text-lg font-mono text-rose-400">♥♥♥</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="generate-mashup-btn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Open New Gate
+            </button>
+            <button id="start-pause-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Enter Gate
+            </button>
+            <button id="poll-cf-btn" type="button" class="px-3 py-2 rounded-xl bg-void-900 hover:bg-void-800 border border-slate-700 text-slate-200 font-medium text-xs transition flex items-center gap-1.5">
+              <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-400"></i> Poll CF
+            </button>
+            <button id="finish-contest-btn" type="button" class="px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 font-semibold text-xs transition">
+              Clear &amp; Claim XP
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="arena-problems" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="sys-panel rounded-2xl p-4 lg:col-span-7">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="ghost" class="w-4 h-4 text-purple-400"></i> Shadow Ghost Pacing Splits
+            </h3>
+            <span class="text-[11px] text-slate-400 font-mono">Ghost: Past Best (Perf 1790)</span>
+          </div>
+          <div id="ghost-splits" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        </div>
+        <div class="sys-panel rounded-2xl p-4 lg:col-span-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-white">Productive Struggle Timer</span>
+            <span id="struggle-threshold-val" class="font-mono text-cyan-400">30 min</span>
+          </div>
+          <input id="struggle-slider" type="range" min="15" max="60" step="5" value="30" class="w-full accent-cyan-400" />
+          <p class="text-[11px] text-slate-400">Triggers a Tier-1 Socratic hint when you stall past this window.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ADAPTIVE QUEUE, SRS & SHADOW ARMY ==================== -->
+    <section id="tab-practice" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="sys-panel rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-sm font-bold text-white">Calibrated Problem Queue (Problem DNA)</h2>
+                <p class="text-xs text-slate-400">Unattempted targets calibrated to your ZPD (+85) · Each AC awards +80 XP</p>
+              </div>
+              <select id="rec-tag-filter" class="bg-void-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
+                <option value="all">All Bottleneck Tags</option>
+                <option value="dp">dp</option>
+                <option value="graphs">graphs</option>
+                <option value="trees">trees</option>
+                <option value="binary search">binary search</option>
+                <option value="data structures">data structures</option>
+                <option value="greedy">greedy</option>
+              </select>
+            </div>
+            <div id="recommended-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Shadow Army Showcase -->
+          <div class="sys-panel-monarch rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-extrabold text-purple-200 flex items-center gap-1.5">
+                <i data-lucide="flame" class="w-4 h-4 text-purple-400"></i> Shadow Army ("ARISE!")
+              </h2>
+              <span id="shadow-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-200">2 Shadows</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Conquered Nemesis &amp; high-rating problems extracted into your permanent command</p>
+            <div id="shadow-army-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Spaced Repetition Queue -->
+          <div class="sys-panel rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="repeat" class="w-4 h-4 text-emerald-400"></i> Spaced-Repetition Queue (SM-2)
+              </h2>
+              <span id="srs-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">3 queued</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Pass Feynman Explain-Back to lock in invariants (+60 XP &amp; Daily Quest)</p>
+            <div id="srs-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Nemesis Rematches -->
+          <div class="sys-panel rounded-2xl p-5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5 mb-1">
+              <i data-lucide="skull" class="w-4 h-4 text-rose-400"></i> Nemesis Boss Rematches
+            </h2>
+            <p class="text-xs text-slate-400 mb-3">Defeat past streak-breakers to extract them into your Shadow Army</p>
+            <div id="nemesis-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: COGNITIVE TRIALS & SKILL TREE ==================== -->
+    <section id="tab-drills" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-6 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i> 60-Second Pattern Sprint (+25 XP)
+              </h2>
+              <div class="flex items-center gap-2 font-mono text-xs">
+                <span class="text-emerald-400">Streak: <strong id="sprint-streak">0</strong></span>
+                <span id="sprint-clock" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">60s</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Identify the technique + complexity before the clock hits zero. Counts toward Daily Quest!</p>
+            <div id="sprint-card" class="rounded-xl bg-void-950/90 border border-slate-800 p-4 space-y-3"></div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="sprint-start-btn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-void-950 font-bold text-xs transition">
+              Start / Next Sprint
+            </button>
+            <div id="sprint-feedback" class="text-xs font-medium"></div>
+          </div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-6 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="bug" class="w-4 h-4 text-rose-400"></i> Counterexample &amp; Hack Trial (+45 XP)
+              </h2>
+              <span id="hack-score" class="text-xs font-mono text-rose-300">Hacks: 0 / 3</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Break the buggy solution with a minimal failing test case. Counts toward Daily Quest!</p>
+            <div id="hack-container" class="space-y-3"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="hack-input" type="text" placeholder="Enter counterexample..." class="flex-1 px-3 py-2 text-xs font-mono rounded-xl bg-void-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-rose-400" />
+            <button id="hack-submit-btn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition">Test Hack</button>
+            <button id="hack-next-btn" type="button" class="px-3 py-2 rounded-xl bg-void-900 hover:bg-void-800 border border-slate-700 text-slate-300 text-xs transition">Next Bug</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-panel rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="git-branch" class="w-4 h-4 text-cyan-400"></i> Algorithmic Skill Tree &amp; Boss Raids
+            </h2>
+            <p class="text-xs text-slate-400">Prerequisite knowledge-tracing DAG — click any node to launch a Boss Raid</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px]">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Mastered</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Ready</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Decaying</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Locked</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-8 bg-void-950/70 rounded-xl border border-slate-800 p-2 overflow-x-auto">
+            <svg id="skill-tree-svg" viewBox="0 0 760 280" class="w-full min-w-[580px] h-auto"></svg>
+          </div>
+          <div id="skill-node-detail" class="lg:col-span-4 rounded-xl bg-void-950/90 border border-slate-800 p-4 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: GUILD LEADERBOARD & ROI LAB ==================== -->
+    <section id="tab-analytics" class="tab-panel hidden space-y-6">
+      <!-- Multi-User Hunter Guild Leaderboard -->
+      <div class="sys-panel-monarch rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Hunter Guild Rankings (Multi-User Leaderboard)
+            </h2>
+            <p id="guild-sub" class="text-xs text-slate-400">Syncs live across all registered Hunters when Supabase Cloud is connected</p>
+          </div>
+          <button id="refresh-guild-btn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-semibold transition">
+            Refresh Guild
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="text-[10px] uppercase font-mono text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 pr-3">#</th>
+                <th class="py-2 pr-3">Hunter</th>
+                <th class="py-2 pr-3">Rank</th>
+                <th class="py-2 pr-3">Title</th>
+                <th class="py-2 pr-3">Level / XP</th>
+                <th class="py-2 pr-3">CF Rating</th>
+                <th class="py-2">Streak</th>
+              </tr>
+            </thead>
+            <tbody id="guild-table-body" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white">Rating-ROI "What-If" Simulator</h2>
+              <p class="text-xs text-slate-400">Expected rating lift per training hour by tag</p>
+            </div>
+            <select id="roi-target-select" class="bg-void-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-cyan-300 font-semibold">
+              <option value="1600">Expert (1600)</option>
+              <option value="1900" selected>Candidate Master (1900)</option>
+              <option value="2100">Master (2100)</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-void-950/80 p-3 rounded-xl border border-slate-800 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-400">Weekly Training Hours</span>
+                <span id="roi-hours-val" class="font-mono text-cyan-400">10 hrs/wk</span>
+              </div>
+              <input id="roi-hours-slider" type="range" min="3" max="25" value="10" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="text-slate-400">Projected Timeline</span>
+                <span id="roi-eta-val" class="font-mono text-emerald-400">~11 weeks</span>
+              </div>
+              <div class="text-[11px] text-slate-400">Skill-Twin Benchmark: 74% hit CM by raising DP + Trees first</div>
+            </div>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="roi-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-white">Contest Skip-Policy Simulator</h2>
+            <p class="text-xs text-slate-400 mb-3">Optimal minute to abandon a stuck problem</p>
+            <div class="bg-void-950/80 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Skip Threshold</span>
+                <span id="skip-min-val" class="font-mono text-amber-300">25 min</span>
+              </div>
+              <input id="skip-min-slider" type="range" min="10" max="55" step="5" value="25" class="w-full accent-amber-400" />
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="p-2 rounded-lg bg-void-900 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Expected Solves</div>
+                  <div id="sim-probs" class="text-base font-mono font-bold text-white">3.48</div>
+                </div>
+                <div class="p-2 rounded-lg bg-void-900 border border-slate-800">
+                  <div class="text-[10px] text-slate-400">Est. Delta</div>
+                  <div id="sim-delta" class="text-base font-mono font-bold text-emerald-400">+28 pts</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold text-white mb-1">Chronotype &amp; Focus Telemetry</h3>
+            <div class="relative h-40 w-full">
+              <canvas id="chrono-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sys-panel rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Embeddable Solo Leveling Hunter SVG Card</h2>
+            <p class="text-xs text-slate-400">Copy straight into your GitHub README or Discord profile</p>
+          </div>
+          <button id="copy-svg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SVG
+          </button>
+        </div>
+        <div id="svg-card-preview" class="overflow-x-auto rounded-xl bg-void-950 p-3 border border-slate-800 flex justify-center"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: VISUALIZER & JOURNAL ==================== -->
+    <section id="tab-studio" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-4 h-4 text-cyan-400"></i> Interactive Graph &amp; Tree Scratchpad
+              </h2>
+              <p class="text-xs text-slate-400">Paste Codeforces edges (`u v [w]`) to visualize and animate BFS traversal</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="flex items-center gap-1 text-slate-300 cursor-pointer">
+                <input id="graph-directed" type="checkbox" class="rounded bg-void-950 border-slate-700" /> Directed
+              </label>
+              <button id="graph-bfs-btn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold transition">
+                Trace BFS
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <textarea id="graph-input" rows="8" class="sm:col-span-4 rounded-xl bg-void-950 border border-slate-700 p-2.5 font-mono text-xs text-slate-100 focus:outline-none focus:border-cyan-400">1 2 4
+1 3 2
+2 4 7
+2 5 1
+3 6 5
+3 7 3
+5 7 2</textarea>
+            <div class="sm:col-span-8 rounded-xl bg-void-950 border border-slate-800 p-2 flex items-center justify-center">
+              <svg id="graph-canvas" viewBox="0 0 440 250" class="w-full h-60"></svg>
+            </div>
+          </div>
+          <div id="bfs-order-bar" class="text-xs font-mono text-slate-400">Click "Trace BFS" to animate traversal order from node 1.</div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="notebook-pen" class="w-4 h-4 text-amber-400"></i> Mistake Journal &amp; Checklist
+              </h2>
+              <button id="export-icpc-btn" type="button" class="text-[11px] font-bold text-cyan-400 hover:text-cyan-300">Export ICPC Notebook</button>
+            </div>
+            <form id="journal-form" class="flex gap-2">
+              <input id="journal-note" type="text" placeholder="e.g. Missed long long in prefix sum..." class="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-void-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-amber-400" />
+              <select id="journal-cat" class="px-2 py-1.5 text-xs rounded-lg bg-void-950 border border-slate-700 text-slate-200">
+                <option value="Edge Case">Edge Case</option>
+                <option value="Overflow">Overflow</option>
+                <option value="Complexity">Complexity</option>
+                <option value="Idea">Idea</option>
+              </select>
+              <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-void-950 font-bold text-xs">Add</button>
+            </form>
+            <div id="journal-list" class="space-y-2 max-h-48 overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800">
+            <h3 class="text-xs font-bold text-white mb-2">Personal Trigger-Word Pattern Lexicon</h3>
+            <div id="lexicon-list" class="grid grid-cols-1 gap-1.5 text-[11px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // OPTIONAL PRE-CONFIGURED SUPABASE CREDENTIALS FOR LIVE GITHUB PAGES HOSTING
+    // Replace empty strings below once you create your free Supabase project,
+    // or enter them directly inside the "Cloud / Hunters" modal at runtime!
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+
+    const CORE_TAGS = ['dp', 'graphs', 'trees', 'binary search', 'data structures', 'greedy', 'math', 'constructive algorithms'];
+    const STORAGE_KEY = 'cf_ascend_monarch_v2';
+    const CLOUD_CFG_KEY = 'cf_ascend_supabase_cfg';
+
+    const CURATED_PROBLEMS = [
+      { contestId: 1950, index: 'E', name: 'Nearly Shortest Repeating Substring', rating: 1500, tags: ['math', 'strings', 'brute force'], dna: 'Divisor Enumeration + 1-Mismatch Check', medianMin: 22, hints: { tag: 'math / number theory', proof: 'Any valid period k must divide n. How many divisors can n <= 2e5 have?', examples: 'For n=6, test only k in {1, 2, 3, 6}. Compare against first or second block.', code: 'Iterate d from 1..sqrt(n); if n%d==0 check candidate prefix and suffix blocks in O(n).' } },
+      { contestId: 1971, index: 'F', name: 'Circle Perimeter', rating: 1600, tags: ['binary search', 'geometry', 'math'], dna: 'Lattice Point Counting via Monotonic Bounds', medianMin: 28, hints: { tag: 'binary search / two pointers', proof: 'For each x in [1, r], valid y satisfy r^2 <= x^2 + y^2 < (r+1)^2.', examples: 'At r=2, for x=1: y^2 in [3, 8) gives y=2. Multiply first quadrant by 4.', code: 'Loop x=1..r; maintain shrinking high/low y pointers in O(r).' } },
+      { contestId: 1941, index: 'E', name: 'Rudolf and k Bridges', rating: 1600, tags: ['dp', 'data structures', 'two pointers'], dna: 'Sliding-Window Minimum DP + Prefix Sum', medianMin: 31, hints: { tag: 'dp + sliding window', proof: 'Each row is independent: dp[j] = a[j]+1 + min(dp[j-d-1..j-1]).', examples: 'Use a monotonic deque of size d+1 per row, then min sum of k consecutive rows.', code: 'Compute rowCost[i] via deque in O(m), then length-k sliding window.' } },
+      { contestId: 1915, index: 'F', name: 'Greetings', rating: 1500, tags: ['data structures', 'sortings'], dna: 'Coordinate Compression + Inversion Counting', medianMin: 19, hints: { tag: 'data structures (Fenwick / PBDS)', proof: 'Two intervals [a1,b1] and [a2,b2] greet iff one strictly contains the other.', examples: 'Sort by a_i ascending; count previous b_j > current b_i.', code: 'Coordinate-compress b_i and query a Fenwick tree in O(n log n).' } },
+      { contestId: 1926, index: 'E', name: 'Vlad and an Odd Ordering', rating: 1500, tags: ['math', 'binary search'], dna: 'Recursive Halving by 2-adic Valuation', medianMin: 24, hints: { tag: 'math / recursion', proof: 'Round 1 takes ceil(n/2) odd numbers. Remaining evens divide by 2 and recurse.', examples: 'For n=7: odds={1,3,5,7} (4). Remaining {2,4,6}/2 = {1,2,3}, recurse with k-4.', code: 'While k > (n+1)/2: k -= (n+1)/2; n /= 2; mult *= 2; ans = mult*(2*k-1).' } },
+      { contestId: 1899, index: 'F', name: "Alex's whims", rating: 1600, tags: ['trees', 'constructive algorithms', 'graphs'], dna: 'Bamboo Tree Re-attachment Construction', medianMin: 27, hints: { tag: 'trees / constructive', proof: 'Build chain 1-2-...-n. Moving leaf n to parent d gives distance d from 1 to n.', examples: 'Keep 1..n-1 fixed as a chain; on query d, re-parent n to d.', code: 'Print chain 1..n-1; track curParent=n-1; if d!=curParent print "n curParent d".' } },
+      { contestId: 1932, index: 'E', name: 'Final Countdown', rating: 1600, tags: ['math', 'implementation'], dna: 'Prefix-Sum Digit Carry Propagation', medianMin: 26, hints: { tag: 'math / prefix sums', proof: 'Digit i contributes to every suffix <= i, so column weight equals prefix sum.', examples: 'For "123", column sums [1, 3, 6] -> 136.', code: 'Prefix sum digits, propagate carries right-to-left, strip leading zeros.' } },
+      { contestId: 1955, index: 'F', name: 'Unfair Game', rating: 1800, tags: ['dp', 'games', 'math'], dna: 'Parity Reduction + 3D State DP', medianMin: 42, hints: { tag: 'dp / bitwise XOR', proof: 'Bob wins on XOR=0. Value 4 only affects bit 2 -> floor(c4/2) independently.', examples: 'Only 1, 2, 3 interact. Equal parity across all three yields XOR 0.', code: 'dp[a][b][c] = max over decrementing + isZeroXor(a,b,c); add c4/2.' } },
+      { contestId: 1968, index: 'F', name: 'Equal XOR Segments', rating: 1800, tags: ['binary search', 'data structures', 'math'], dna: 'Prefix XOR Parity + Binary Search Index', medianMin: 39, hints: { tag: 'binary search + prefix XOR', proof: 'If range XOR is 0, 2 segments work. Else need 3: first i>=l with px[i]=px[r] < last j<r with px[j]=px[l-1].', examples: 'Store sorted index lists per prefix XOR value and use lower_bound.', code: 'Check px[r]==px[l-1]; else binary search pos[px[r]] and pos[px[l-1]].' } },
+      { contestId: 1974, index: 'E', name: 'Money Buys Happiness', rating: 1800, tags: ['dp', 'greedy'], dna: 'Value-Indexed Knapsack (Dual DP)', medianMin: 37, hints: { tag: 'dp (knapsack by value)', proof: 'Budget reaches 10^11, but sum(h_i) <= 10^5. Invert the DP state!', examples: 'dp[h] = min money to reach happiness h; transition if dp[h]+cost <= month*x.', code: 'dp[0]=0, rest INF; iterate months, update h downwards in O(m * sumH).' } },
+      { contestId: 1919, index: 'C', name: 'Grouping Increases', rating: 1400, tags: ['greedy', 'dp'], dna: 'Two-Tail Greedy Invariant', medianMin: 18, hints: { tag: 'greedy', proof: 'Maintain tails t1 <= t2. Place x on smallest tail >= x to preserve flexibility.', examples: 'If x<=t1 put on t1; else if x<=t2 put on t2; else penalty++ and put on t1.', code: 'Track t1=INF, t2=INF; keep t1<=t2; update greedily in O(n).' } },
+      { contestId: 1927, index: 'F', name: 'Microcycle', rating: 1900, tags: ['graphs', 'dsu', 'trees'], dna: 'Descending-Weight DSU Cycle Extraction', medianMin: 44, hints: { tag: 'graphs / DSU', proof: 'Sort edges descending; last edge connecting same DSU component is min edge of its cycle.', examples: 'Record last cycle-forming edge (u,v,w), then BFS path u->v in forest.', code: 'Sort desc; union(u,v) if disjoint else best=(u,v,w); BFS u->v.' } }
+    ];
+
+    const SPRINT_QUESTIONS = [
+      { title: 'Minimum Maximum Subarray Cost', constraints: 'N <= 2e5, K <= N, A[i] <= 1e9', prompt: 'Split array A into at most K contiguous subarrays to minimize the maximum sum.', options: ['Binary Search on Answer + Greedy O(N log S)', '2D Dynamic Programming O(N * K)', 'Segment Tree + D&C O(N log^2 N)', 'Dijkstra on Prefix Graph O(N log N)'], correct: 0, why: 'Predicate "can partition with max sum <= X?" is monotonic and checkable in O(N) greedy.' },
+      { title: 'Subtree Sum Queries + Point Updates', constraints: 'N, Q <= 2e5, rooted tree', prompt: 'Update value of node u, and query sum of values in subtree of u.', options: ['Heavy-Light Decomposition O(Q log^2 N)', 'Euler Tour Flattening + Fenwick O(Q log N)', 'Centroid Decomposition O(Q log N)', 'BFS per query O(N * Q)'], correct: 1, why: 'Subtrees map to contiguous intervals [tin[u], tout[u]] in an Euler tour.' },
+      { title: 'Subset Sum: Tiny N, Huge Weights', constraints: 'N <= 40, W[i] <= 1e12, Target <= 1e12', prompt: 'Count subsets of A with sum at most Target.', options: ['Standard Knapsack DP O(N * Target)', 'Meet-in-the-Middle + Two Pointers O(2^(N/2) log 2^(N/2))', 'Bitmask DP O(N * 2^N)', 'Greedy Sorting O(N log N)'], correct: 1, why: 'N <= 40 splits into two halves of 20 (~10^6 sums each), sorted and two-pointered.' },
+      { title: 'Shortest Path with One Free Edge', constraints: 'N, M <= 2e5, w_i <= 1e9', prompt: 'Find shortest path 1 -> N where you may set at most one edge weight to 0.', options: ['Bellman-Ford O(N * M)', '2-Layer Dijkstra (used/unused) O(M log N)', 'Floyd-Warshall O(N^3)', 'MST O(M log M)'], correct: 1, why: 'Model coupon state as a 2-layer graph (node, couponUsed) and run Dijkstra.' }
+    ];
+
+    const HACK_CHALLENGES = [
+      {
+        title: 'Greedy Interval Scheduling Bug',
+        problem: 'Pick the maximum number of non-overlapping intervals [l, r].',
+        code: `// Buggy: sorts by LENGTH instead of RIGHT endpoint\nsort(a.begin(), a.end(), [](auto x, auto y){\n  return (x.second - x.first) < (y.second - y.first);\n});`,
+        placeholder: 'e.g. [1,5] [4,6] [5,10]',
+        validator: (txt) => {
+          const pairs = [...txt.matchAll(/(-?\d+)\s*[,\s]\s*(-?\d+)/g)].map(m => [Number(m[1]), Number(m[2])]).filter(p => p[0] <= p[1]);
+          if (pairs.length < 3) return { ok: false, msg: 'Provide at least 3 intervals like [1,5] [4,6] [5,10].' };
+          const greedyLen = [...pairs].sort((a,b) => (a[1]-a[0]) - (b[1]-b[0]));
+          let pickedLen = [];
+          for (const p of greedyLen) if (!pickedLen.some(q => Math.max(p[0], q[0]) < Math.min(p[1], q[1]))) pickedLen.push(p);
+          const greedyOpt = [...pairs].sort((a,b) => a[1] - b[1]);
+          let pickedOpt = 0, lastEnd = -Infinity;
+          for (const p of greedyOpt) if (p[0] >= lastEnd) { pickedOpt++; lastEnd = p[1]; }
+          if (pickedLen.length < pickedOpt) return { ok: true, msg: `HACKED! Buggy picked ${pickedLen.length}, optimal is ${pickedOpt}.` };
+          return { ok: false, msg: `Not hacked: both picked ${pickedOpt}. Try a short middle interval overlapping two longer disjoint ones.` };
+        }
+      },
+      {
+        title: '32-bit Overflow in Binary Search',
+        problem: 'Compute mid = (lo + hi) / 2 where 0 <= lo <= hi <= 2e9 in signed 32-bit int.',
+        code: `int lo = L, hi = R;\nint mid = (lo + hi) / 2; // Overflows 2^31 - 1!`,
+        placeholder: 'e.g. 1500000000 2000000000',
+        validator: (txt) => {
+          const nums = (txt.match(/-?\d+/g) || []).map(Number);
+          if (nums.length < 2) return { ok: false, msg: 'Enter two integers L and R (0 <= L <= R <= 2e9).' };
+          const [L, R] = nums;
+          if (L < 0 || R > 2000000000 || L > R) return { ok: false, msg: 'Keep 0 <= L <= R <= 2,000,000,000.' };
+          if (L + R > 2147483647) return { ok: true, msg: `HACKED! L + R = ${L + R} > 2,147,483,647 overflows signed int.` };
+          return { ok: false, msg: `Passed: L + R = ${L + R} fits in 32-bit int.` };
+        }
+      },
+      {
+        title: 'Negative Product Trap',
+        problem: 'Find maximum product of two distinct elements in array A (can be negative).',
+        code: `sort(a.begin(), a.end());\ncout << a[n-1] * a[n-2]; // Ignores two large negatives!`,
+        placeholder: 'e.g. -10 -9 1 2',
+        validator: (txt) => {
+          const nums = (txt.match(/-?\d+/g) || []).map(Number);
+          if (nums.length < 2) return { ok: false, msg: 'Enter at least 2 integers (e.g. -10 -9 1 2).' };
+          const s = [...nums].sort((a,b) => a - b);
+          const n = s.length;
+          const buggy = s[n-1] * s[n-2];
+          const opt = Math.max(s[n-1] * s[n-2], s[0] * s[1]);
+          if (buggy < opt) return { ok: true, msg: `HACKED! Buggy outputs ${buggy}, true max is ${opt}.` };
+          return { ok: false, msg: `Passed: both give ${opt}. Try two large negative numbers.` };
+        }
+      }
+    ];
+
+    const SKILL_TREE_NODES = [
+      { id: 'prefix', label: 'Prefix Sums', x: 80, y: 70, status: 'mastered', rating: 1740, req: [], desc: '1D/2D prefix sums, difference arrays, and offline range updates.' },
+      { id: 'bs', label: 'Binary Search', x: 250, y: 70, status: 'mastered', rating: 1690, req: ['prefix'], desc: 'Monotonic predicates, binary search on answer, fractional search.' },
+      { id: 'ds', label: 'Fenwick / SegTree', x: 430, y: 70, status: 'ready', rating: 1580, req: ['bs'], desc: 'Point/range queries, coordinate compression, lazy propagation.' },
+      { id: 'cht', label: 'Convex Hull Trick', x: 630, y: 70, status: 'locked', rating: 1320, req: ['ds', 'dp'], desc: 'Li Chao tree and monotonic slope DP optimizations.' },
+      { id: 'greedy', label: 'Greedy & Sorting', x: 80, y: 205, status: 'mastered', rating: 1710, req: [], desc: 'Exchange arguments, two-tail invariants, priority-queue greedy.' },
+      { id: 'dp', label: 'Classic DP', x: 250, y: 205, status: 'decaying', rating: 1490, req: ['greedy'], desc: 'Knapsack, dual-state DP, sliding-window optimization.' },
+      { id: 'graphs', label: 'Graphs & DSU', x: 430, y: 205, status: 'ready', rating: 1560, req: ['greedy'], desc: 'BFS/DFS, Dijkstra, DSU cycle detection, bridges.' },
+      { id: 'trees', label: 'Tree DP & LCA', x: 630, y: 205, status: 'locked', rating: 1440, req: ['dp', 'graphs'], desc: 'Euler tour, binary lifting, rerooting DP.' }
+    ];
+
+    const TITLES = [
+      { id: 'wolf', name: 'Wolf Slayer', reqLvl: 1 },
+      { id: 'assassin', name: 'Edge-Case Assassin', reqLvl: 5 },
+      { id: 'demon', name: 'Zero-WA Demon', reqLvl: 10 },
+      { id: 'commander', name: 'Arise Commander', reqLvl: 15 },
+      { id: 'monarch', name: 'Shadow Monarch', reqLvl: 25 }
+    ];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getHunterRank(level) {
+      if (level >= 35) return { code: 'MONARCH', label: 'SHADOW MONARCH', color: 'text-purple-300' };
+      if (level >= 25) return { code: 'S-RANK', label: 'S-RANK HUNTER', color: 'text-amber-300' };
+      if (level >= 18) return { code: 'A-RANK', label: 'A-RANK HUNTER', color: 'text-rose-300' };
+      if (level >= 12) return { code: 'B-RANK', label: 'B-RANK HUNTER', color: 'text-cyan-300' };
+      if (level >= 7)  return { code: 'C-RANK', label: 'C-RANK HUNTER', color: 'text-emerald-300' };
+      if (level >= 4)  return { code: 'D-RANK', label: 'D-RANK HUNTER', color: 'text-sky-300' };
+      return { code: 'E-RANK', label: 'E-RANK HUNTER', color: 'text-slate-300' };
+    }
+
+    function createDefaultUserState(handle = 'demo_expert') {
+      return {
+        handle,
+        isLiveCF: false,
+        rating: 1642,
+        maxRating: 1698,
+        rank: 'Expert',
+        ladderLevel: 34,
+        zpdOffset: 85,
+        streakDays: 6,
+        streakShields: 2,
+        level: 12,
+        xp: 450,
+        unspentPts: 3,
+        equippedTitle: 'Zero-WA Demon',
+        rpgStats: { INT: 24, AGI: 21, PER: 18, STR: 20, VIT: 19 },
+        primaryLang: 'GNU C++20',
+        explanationStyle: 'examples',
+        archetype: { name: 'Fast Sprinter', sub: 'Crushes A-B, stalls on C' },
+        tagStats: {
+          'dp': { eff: 1490, peak: 1610, obs: 62, exec: 74, daysIdle: 24, solved: 38 },
+          'graphs': { eff: 1560, peak: 1640, obs: 68, exec: 71, daysIdle: 14, solved: 31 },
+          'trees': { eff: 1440, peak: 1550, obs: 58, exec: 64, daysIdle: 37, solved: 19 },
+          'binary search': { eff: 1690, peak: 1730, obs: 82, exec: 80, daysIdle: 4, solved: 46 },
+          'data structures': { eff: 1580, peak: 1660, obs: 70, exec: 63, daysIdle: 18, solved: 34 },
+          'greedy': { eff: 1710, peak: 1750, obs: 84, exec: 81, daysIdle: 2, solved: 72 },
+          'math': { eff: 1620, peak: 1670, obs: 75, exec: 79, daysIdle: 6, solved: 54 },
+          'constructive algorithms': { eff: 1650, peak: 1690, obs: 77, exec: 73, daysIdle: 9, solved: 41 }
+        },
+        verdicts: { OK: 412, WRONG_ANSWER: 245, TIME_LIMIT_EXCEEDED: 84, RUNTIME_ERROR: 36, OTHER: 21 },
+        solvedList: ['1919C'],
+        dailyQuest: {
+          date: todayKey(),
+          dailyProblemId: '1941E',
+          dailyProblemDone: false,
+          sprintsDone: 1,
+          srsDone: false,
+          hackDone: false,
+          claimed: false
+        },
+        srsQueue: [
+          { id: '1974E', name: 'Money Buys Happiness', tag: 'dp', rating: 1800, due: 'Today', interval: 3, reason: 'Solved after 4 WAs (overflow + state inversion)' },
+          { id: '1968F', name: 'Equal XOR Segments', tag: 'binary search', rating: 1800, due: 'Today', interval: 7, reason: 'Editorial-assisted AC' },
+          { id: '1899F', name: "Alex's whims", tag: 'trees', rating: 1600, due: 'In 2 days', interval: 14, reason: 'Cold Transfer-Test scheduled' }
+        ],
+        nemesis: [
+          { id: '1955F', name: 'Unfair Game', rating: 1800, lostPts: -42, unlocked: false },
+          { id: '1941E', name: 'Rudolf and k Bridges', rating: 1600, lostPts: -28, unlocked: true }
+        ],
+        shadowArmy: [
+          { id: '1915F', name: 'Greetings', rating: 1500, grade: 'Knight', extractedAt: '3d ago' },
+          { id: '1926E', name: 'Vlad & Odd Ordering', rating: 1500, grade: 'Elite', extractedAt: '1w ago' }
+        ],
+        journal: [
+          { id: 1, cat: 'Overflow', note: 'Always use long long for prefix sums when A[i] <= 1e9 and N <= 2e5.', date: '2d ago' },
+          { id: 2, cat: 'Edge Case', note: 'Test N=1, all-equal elements, and strictly decreasing arrays before submitting greedy.', date: '5d ago' },
+          { id: 3, cat: 'Complexity', note: 'Avoid std::unordered_map on Codeforces without custom splitmix64 hash.', date: '1w ago' }
+        ]
+      };
+    }
+
+    // Runtime state container
+    let userState = createDefaultUserState('demo_expert');
+    let localProfiles = { demo_expert: userState };
+    let activeProfileKey = 'demo_expert';
+
+    const runtime = {
+      activeTab: 'dashboard',
+      mashup: { mode: 'balanced', tagBlind: true, ghostEnabled: true, running: false, secondsLeft: 7200, totalSeconds: 7200, lives: 3, struggleMin: 30, problems: [], timerId: null },
+      sprint: { idx: 0, streak: 0, seconds: 60, timerId: null, answered: false },
+      hack: { idx: 0, solved: 0 },
+      selectedTreeNode: 'dp',
+      charts: {},
+      supabase: null,
+      cloudUser: null,
+      cloudCfg: { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY },
+      guildRows: [],
+      duelRoom: { active: false, isOnline: false, code: '', role: 'host', lockout: true, hostHandle: '', guestHandle: 'Waiting...', hostSolved: [], guestSolved: [], channel: null }
+    };
+
+    // ==================== FULL PERSISTENCE & SUPABASE CLOUD SYNC ====================
+    function loadAllLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.profiles && parsed.activeKey && parsed.profiles[parsed.activeKey]) {
+            localProfiles = parsed.profiles;
+            activeProfileKey = parsed.activeKey;
+            userState = { ...createDefaultUserState(activeProfileKey), ...localProfiles[activeProfileKey] };
+          }
+        }
+        const cfgRaw = localStorage.getItem(CLOUD_CFG_KEY);
+        if (cfgRaw) {
+          const cfg = JSON.parse(cfgRaw);
+          if (cfg.url && cfg.anonKey) runtime.cloudCfg = cfg;
+        }
+      } catch (_) {}
+
+      // Reset daily quest cleanly if a new calendar day started!
+      const today = todayKey();
+      if (!userState.dailyQuest || userState.dailyQuest.date !== today) {
+        const solvedSet = new Set(userState.solvedList || []);
+        const target = userState.rating + userState.zpdOffset;
+        const pick = CURATED_PROBLEMS.filter(p => !solvedSet.has(`${p.contestId}${p.index}`)).sort((a,b) => Math.abs(a.rating - target) - Math.abs(b.rating - target))[0] || CURATED_PROBLEMS[0];
+        userState.dailyQuest = {
+          date: today,
+          dailyProblemId: `${pick.contestId}${pick.index}`,
+          dailyProblemDone: false,
+          sprintsDone: 0,
+          srsDone: false,
+          hackDone: false,
+          claimed: false
+        };
+      }
+      document.getElementById('handle-input').value = userState.handle;
+    }
+
+    let cloudSaveTimer = null;
+    function persistState(syncCloudNow = false) {
+      localProfiles[activeProfileKey] = userState;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeKey: activeProfileKey, profiles: localProfiles }));
+      } catch (_) {}
+
+      if (runtime.supabase && runtime.cloudUser) {
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(() => pushStateToSupabase(), syncCloudNow ? 50 : 900);
+      }
+    }
+
+    async function initSupabaseClient() {
+      const { url, anonKey } = runtime.cloudCfg;
+      if (!url || !anonKey || !window.supabase) {
+        updateCloudIndicator();
+        return false;
+      }
+      try {
+        runtime.supabase = window.supabase.createClient(url, anonKey);
+        const { data } = await runtime.supabase.auth.getSession();
+        if (data && data.session && data.session.user) {
+          runtime.cloudUser = data.session.user;
+          await pullStateFromSupabase();
+          await fetchGuildLeaderboard();
+        }
+        updateCloudIndicator();
+        return true;
+      } catch (e) {
+        showSystemAlert(`Cloud init failed: ${e.message}`, 'warn');
+        return false;
+      }
+    }
+
+    async function pushStateToSupabase() {
+      if (!runtime.supabase || !runtime.cloudUser) return;
+      try {
+        const rankObj = getHunterRank(userState.level);
+        await runtime.supabase.from('hunter_profiles').upsert({
+          id: runtime.cloudUser.id,
+          email: runtime.cloudUser.email,
+          cf_handle: userState.handle,
+          hunter_rank: rankObj.code,
+          equipped_title: userState.equippedTitle,
+          level: userState.level,
+          xp: userState.xp,
+          cf_rating: userState.rating,
+          streak_days: userState.streakDays,
+          state_json: userState,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+      } catch (_) {}
+    }
+
+    async function pullStateFromSupabase() {
+      if (!runtime.supabase || !runtime.cloudUser) return;
+      try {
+        const { data, error } = await runtime.supabase
+          .from('hunter_profiles')
+          .select('state_json')
+          .eq('id', runtime.cloudUser.id)
+          .maybeSingle();
+        if (!error && data && data.state_json) {
+          userState = { ...createDefaultUserState(data.state_json.handle || 'hunter'), ...data.state_json };
+          activeProfileKey = userState.handle;
+          localProfiles[activeProfileKey] = userState;
+          document.getElementById('handle-input').value = userState.handle;
+          renderAll();
+          showSystemAlert(`Synced cloud save for Hunter ${userState.handle}`, 'success');
+        } else if (!error && !data) {
+          await pushStateToSupabase();
+        }
+      } catch (_) {}
+    }
+
+    async function fetchGuildLeaderboard() {
+      if (runtime.supabase) {
+        try {
+          const { data, error } = await runtime.supabase
+            .from('hunter_profiles')
+            .select('cf_handle, hunter_rank, equipped_title, level, xp, cf_rating, streak_days')
+            .order('level', { ascending: false })
+            .order('xp', { ascending: false })
+            .limit(20);
+          if (!error && data && data.length) {
+            runtime.guildRows = data;
+            renderGuildTable();
+            return;
+          }
+        } catch (_) {}
+      }
+      // Fallback: combine all local multi-user profiles + rival hunters
+      const localList = Object.values(localProfiles).map(p => ({
+        cf_handle: p.handle,
+        hunter_rank: getHunterRank(p.level).code,
+        equipped_title: p.equippedTitle,
+        level: p.level,
+        xp: p.xp,
+        cf_rating: p.rating,
+        streak_days: p.streakDays,
+        isMe: p.handle === userState.handle
+      }));
+      const rivals = [
+        { cf_handle: 'sung_dp_monarch', hunter_rank: 'S-RANK', equipped_title: 'Shadow Monarch', level: 28, xp: 640, cf_rating: 2145, streak_days: 42 },
+        { cf_handle: 'igris_segtree', hunter_rank: 'A-RANK', equipped_title: 'Arise Commander', level: 19, xp: 810, cf_rating: 1890, streak_days: 19 },
+        { cf_handle: 'beru_greedy', hunter_rank: 'B-RANK', equipped_title: 'Edge-Case Assassin', level: 14, xp: 320, cf_rating: 1710, streak_days: 11 }
+      ].filter(r => !localList.some(l => l.cf_handle === r.cf_handle));
+
+      runtime.guildRows = [...localList, ...rivals].sort((a,b) => (b.level - a.level) || (b.xp - a.xp));
+      renderGuildTable();
+    }
+
+    function updateCloudIndicator() {
+      const dot = document.getElementById('cloud-dot');
+      const label = document.getElementById('cloud-btn-label');
+      if (runtime.cloudUser) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = runtime.cloudUser.email.split('@')[0];
+      } else if (runtime.cloudCfg.url) {
+        dot.className = 'w-2 h-2 rounded-full bg-cyan-400';
+        label.textContent = 'Sign In (Cloud)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Cloud / Hunters';
+      }
+    }
+
+    // ==================== SYSTEM ALERTS & XP ENGINE ====================
+    function showSystemAlert(message, type = 'info') {
+      const styles = {
+        info: 'bg-void-900/95 border-cyan-400/50 text-cyan-100',
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
+        levelup: 'bg-purple-950/95 border-purple-400 text-purple-100 sys-pulse',
+        warn: 'bg-amber-950/95 border-amber-400/50 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-100'
+      };
+      const prefix = type === 'levelup' ? '[SYSTEM · LEVEL UP]' : '[SYSTEM]';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl transition-all ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="font-mono font-bold text-cyan-300 mr-1.5">${prefix}</span>${message}`;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3400);
+    }
+
+    function xpNeededForLevel(lvl) {
+      return 600 + lvl * 120;
+    }
+
+    function awardXP(amount, reason = '') {
+      userState.xp += amount;
+      let leveledUp = false;
+      while (userState.xp >= xpNeededForLevel(userState.level)) {
+        userState.xp -= xpNeededForLevel(userState.level);
+        userState.level++;
+        userState.unspentPts += 3;
+        leveledUp = true;
+      }
+      persistState();
+      if (leveledUp) {
+        const r = getHunterRank(userState.level);
+        showSystemAlert(`You reached Level ${userState.level} (${r.code})! +3 Stat Points unlocked.`, 'levelup');
+      } else if (reason) {
+        showSystemAlert(`+${amount} XP — ${reason}`, 'success');
+      }
+      renderAll();
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-content').innerHTML = html;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+    document.getElementById('modal-overlay').addEventListener('click', (e) => { if (e.target.id === 'modal-overlay') closeModal(); });
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showSystemAlert(label, 'success')).catch(() => fallbackCopy(text, label));
+      } else fallbackCopy(text, label);
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showSystemAlert(label, 'success'); } catch (_) {}
+      ta.remove();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    }
+
+    // ==================== CLOUD & MULTI-USER PORTAL MODAL ====================
+    function openCloudPortal() {
+      const isSignedIn = Boolean(runtime.cloudUser);
+      const profileKeys = Object.keys(localProfiles);
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300">MULTI-USER &amp; CLOUD SYNC</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">Hunter Account &amp; Supabase Portal</h3>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <!-- Section 1: Supabase Cloud Sync -->
+        <div class="p-4 rounded-xl bg-void-950/90 border border-purple-500/30 space-y-3 mb-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-purple-200">1. Cross-Device Cloud Sync (Free Supabase)</span>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded ${isSignedIn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${isSignedIn ? 'Connected' : 'Not Signed In'}</span>
+          </div>
+          ${!isSignedIn ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="sb-url" value="${runtime.cloudCfg.url}" placeholder="https://xxxx.supabase.co" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
+              <input id="sb-key" value="${runtime.cloudCfg.anonKey}" placeholder="Supabase Anon Public Key" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="sb-email" type="email" placeholder="hunter@email.com" class="px-2.5 py-1.5 text-xs rounded-lg bg-void-900 border border-slate-700 text-white" />
+              <input id="sb-pass" type="password" placeholder="Password (min 6 chars)" class="px-2.5 py-1.5 text-xs rounded-lg bg-void-900 border border-slate-700 text-white" />
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="sb-signin-btn" class="px-3.5 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs">Sign In</button>
+              <button id="sb-signup-btn" class="px-3.5 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs">Create Account</button>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-300">Signed in as <strong class="text-emerald-300">${runtime.cloudUser.email}</strong></span>
+              <div class="flex gap-2">
+                <button id="sb-sync-now-btn" class="px-3 py-1 rounded-lg bg-cyan-400/20 border border-cyan-400/40 text-cyan-200 font-semibold">Sync Now</button>
+                <button id="sb-signout-btn" class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-semibold">Sign Out</button>
+              </div>
+            </div>
+          `}
+        </div>
+
+        <!-- Section 2: Local Multi-Hunter Switcher & JSON Backup -->
+        <div class="p-4 rounded-xl bg-void-950/90 border border-slate-800 space-y-3">
+          <div class="text-xs font-bold text-white">2. Local Hunter Profiles &amp; Instant Backup</div>
+          <div class="flex flex-wrap gap-2">
+            ${profileKeys.map(k => `
+              <button data-switch-profile="${k}" class="px-3 py-1.5 rounded-lg text-xs font-mono border ${k === activeProfileKey ? 'bg-cyan-400/20 border-cyan-400 text-cyan-200 font-bold' : 'bg-void-900 border-slate-700 text-slate-300'}">${k}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-2">
+            <input id="new-hunter-name" placeholder="Add new local hunter handle..." class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
+            <button id="add-hunter-btn" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-void-950 font-bold text-xs">Create Hunter</button>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+            <button id="export-json-btn" class="px-3 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-cyan-300 font-semibold">Export JSON Backup</button>
+            <label class="px-3 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-emerald-300 font-semibold cursor-pointer">
+              Import JSON Backup <input id="import-json-input" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `);
+
+      // Bind modal events
+      if (!isSignedIn) {
+        const handleAuth = async (isSignUp) => {
+          const url = document.getElementById('sb-url').value.trim();
+          const anonKey = document.getElementById('sb-key').value.trim();
+          const email = document.getElementById('sb-email').value.trim();
+          const password = document.getElementById('sb-pass').value;
+          if (!url || !anonKey || !email || password.length < 6) {
+            showSystemAlert('Enter Supabase URL, Anon Key, email, and 6+ char password.', 'warn');
+            return;
+          }
+          runtime.cloudCfg = { url, anonKey };
+          try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(runtime.cloudCfg)); } catch (_) {}
+          const ok = await initSupabaseClient();
+          if (!ok) return;
+          const res = isSignUp
+            ? await runtime.supabase.auth.signUp({ email, password })
+            : await runtime.supabase.auth.signInWithPassword({ email, password });
+          if (res.error) { showSystemAlert(res.error.message, 'error'); return; }
+          runtime.cloudUser = res.data.user;
+          updateCloudIndicator();
+          if (isSignUp) await pushStateToSupabase();
+          else await pullStateFromSupabase();
+          await fetchGuildLeaderboard();
+          closeModal();
+          showSystemAlert(isSignUp ? 'Hunter cloud account created & synced!' : 'Signed in & cloud progress loaded!', 'success');
+        };
+        document.getElementById('sb-signin-btn').addEventListener('click', () => handleAuth(false));
+        document.getElementById('sb-signup-btn').addEventListener('click', () => handleAuth(true));
+      } else {
+        document.getElementById('sb-sync-now-btn').addEventListener('click', async () => {
+          await pushStateToSupabase();
+          await fetchGuildLeaderboard();
+          showSystemAlert('Cloud save & Guild rankings synced!', 'success');
+        });
+        document.getElementById('sb-signout-btn').addEventListener('click', async () => {
+          await runtime.supabase.auth.signOut();
+          runtime.cloudUser = null;
+          updateCloudIndicator();
+          closeModal();
+          showSystemAlert('Signed out of cloud account (local save preserved).', 'info');
+        });
+      }
+
+      document.querySelectorAll('[data-switch-profile]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.switchProfile;
+          activeProfileKey = key;
+          userState = localProfiles[key];
+          document.getElementById('handle-input').value = userState.handle;
+          persistState();
+          generateMashup();
+          renderAll();
+          closeModal();
+          showSystemAlert(`Switched active Hunter to ${key}`, 'info');
+        });
+      });
+
+      document.getElementById('add-hunter-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-hunter-name').value.trim();
+        if (!name) return;
+        localProfiles[name] = createDefaultUserState(name);
+        activeProfileKey = name;
+        userState = localProfiles[name];
+        document.getElementById('handle-input').value = name;
+        persistState();
+        generateMashup();
+        renderAll();
+        closeModal();
+        showSystemAlert(`Awakened new Hunter profile: ${name}`, 'levelup');
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        copyText(JSON.stringify(userState, null, 2), 'Copied full Hunter backup JSON to clipboard!');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!data.handle) throw new Error('Invalid backup file');
+            userState = { ...createDefaultUserState(data.handle), ...data };
+            activeProfileKey = userState.handle;
+            localProfiles[activeProfileKey] = userState;
+            persistState(true);
+            renderAll();
+            closeModal();
+            showSystemAlert(`Restored Hunter backup for ${userState.handle}!`, 'success');
+          } catch (err) { showSystemAlert('Invalid JSON backup file.', 'error'); }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // ==================== LIVE CODEFORCES API SYNC ====================
+    async function syncCodeforcesHandle(handle) {
+      const clean = handle.trim();
+      if (!clean) return;
+      const banner = document.getElementById('sync-banner');
+      const btn = document.getElementById('sync-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>Syncing...</span>';
+
+      if (clean.toLowerCase() === 'demo_expert') {
+        userState.handle = 'demo_expert';
+        userState.isLiveCF = false;
+        persistState();
+        banner.classList.add('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Sync CF</span>';
+        renderAll();
+        showSystemAlert('Loaded demo_expert profile.', 'info');
+        return;
+      }
+
+      try {
+        const [infoRes, statusRes] = await Promise.all([
+          fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(clean)}`),
+          fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(clean)}&from=1&count=400`)
+        ]);
+        const infoData = await infoRes.json();
+        const statusData = await statusRes.json();
+        if (infoData.status !== 'OK' || statusData.status !== 'OK') throw new Error(infoData.comment || 'Handle not found');
+
+        const user = infoData.result[0];
+        const subs = statusData.result || [];
+        userState.handle = user.handle;
+        userState.isLiveCF = true;
+        userState.rating = user.rating || 1200;
+        userState.maxRating = user.maxRating || userState.rating;
+        userState.rank = user.rank ? user.rank.replace(/\b\w/g, c => c.toUpperCase()) : 'Unrated';
+        userState.ladderLevel = Math.max(1, Math.min(80, Math.round((userState.rating - 750) / 26)));
+
+        const nowSec = Math.floor(Date.now() / 1000);
+        const solvedSet = new Set(userState.solvedList || []);
+        const verdicts = { OK: 0, WRONG_ANSWER: 0, TIME_LIMIT_EXCEEDED: 0, RUNTIME_ERROR: 0, OTHER: 0 };
+        const langCounts = {};
+        const tagBuckets = {};
+        CORE_TAGS.forEach(t => tagBuckets[t] = { weightedSum: 0, weightTotal: 0, peak: 800, solved: 0, lastSec: 0, acSubs: 0, totalSubs: 0 });
+
+        for (const s of subs) {
+          const v = s.verdict || 'OTHER';
+          if (verdicts[v] !== undefined) verdicts[v]++; else verdicts.OTHER++;
+          if (s.programmingLanguage) langCounts[s.programmingLanguage] = (langCounts[s.programmingLanguage] || 0) + 1;
+          const p = s.problem || {};
+          const pid = `${p.contestId || ''}${p.index || ''}`;
+          const tags = p.tags || [];
+          const pr = p.rating || userState.rating;
+
+          for (const t of tags) {
+            if (tagBuckets[t]) {
+              tagBuckets[t].totalSubs++;
+              if (v === 'OK') tagBuckets[t].acSubs++;
+            }
+          }
+          if (v === 'OK' && pid) {
+            solvedSet.add(pid);
+            const ageDays = Math.max(0, (nowSec - (s.creationTimeSeconds || nowSec)) / 86400);
+            const w = Math.exp(-ageDays / 120);
+            for (const t of tags) {
+              if (tagBuckets[t]) {
+                tagBuckets[t].weightedSum += pr * w;
+                tagBuckets[t].weightTotal += w;
+                tagBuckets[t].peak = Math.max(tagBuckets[t].peak, pr);
+                tagBuckets[t].solved++;
+                tagBuckets[t].lastSec = Math.max(tagBuckets[t].lastSec, s.creationTimeSeconds || 0);
+              }
+            }
+          }
+        }
+
+        userState.solvedList = [...solvedSet];
+        userState.verdicts = verdicts;
+        const topLang = Object.entries(langCounts).sort((a,b) => b[1] - a[1])[0];
+        userState.primaryLang = topLang ? topLang[0] : 'GNU C++20';
+
+        CORE_TAGS.forEach(t => {
+          const b = tagBuckets[t];
+          const baseEff = b.weightTotal > 0 ? Math.round(b.weightedSum / b.weightTotal + 80) : Math.max(800, userState.rating - 250);
+          userState.tagStats[t] = {
+            eff: Math.min(3400, Math.max(800, baseEff)),
+            peak: Math.max(baseEff, b.peak),
+            obs: Math.min(95, Math.max(35, Math.round(50 + (baseEff - userState.rating) / 8))),
+            exec: b.totalSubs > 0 ? Math.min(95, Math.max(35, Math.round((b.acSubs / b.totalSubs) * 140))) : 55,
+            daysIdle: b.lastSec > 0 ? Math.round((nowSec - b.lastSec) / 86400) : 45,
+            solved: b.solved
+          };
+        });
+
+        activeProfileKey = userState.handle;
+        persistState(true);
+        banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
+        banner.innerHTML = `<span>Synced live Codeforces handle <strong>${userState.handle}</strong> (${subs.length} submissions analyzed) and saved to your Hunter profile.</span><button id="dismiss-banner" class="underline text-emerald-300">Dismiss</button>`;
+        banner.classList.remove('hidden');
+        document.getElementById('dismiss-banner').addEventListener('click', () => banner.classList.add('hidden'));
+        generateMashup();
+        renderAll();
+        showSystemAlert(`Synced live stats for ${userState.handle}!`, 'success');
+      } catch (err) {
+        banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
+        banner.innerHTML = `<span>Could not reach Codeforces API for "${clean}" (${err.message}). Active Hunter profile preserved.</span><button id="dismiss-banner" class="underline text-amber-300">Dismiss</button>`;
+        banner.classList.remove('hidden');
+        document.getElementById('dismiss-banner').addEventListener('click', () => banner.classList.add('hidden'));
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Sync CF</span>';
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ==================== DASHBOARD & DAILY QUEST RENDER ====================
+    function renderDashboard() {
+      const rankObj = getHunterRank(userState.level);
+      const xpMax = xpNeededForLevel(userState.level);
+      const xpPct = Math.min(100, Math.round((userState.xp / xpMax) * 100));
+
+      document.getElementById('hdr-rank-badge').textContent = rankObj.label;
+      document.getElementById('hdr-rank-badge').className = `${rankObj.color} font-bold`;
+      document.getElementById('hdr-lvl-text').textContent = `LV. ${userState.level}`;
+      document.getElementById('hdr-xp-bar').style.width = `${xpPct}%`;
+
+      document.getElementById('status-handle').textContent = userState.handle;
+      document.getElementById('status-rank-pill').textContent = rankObj.code;
+      document.getElementById('status-level').textContent = userState.level;
+      document.getElementById('status-xp-text').textContent = `${userState.xp} / ${xpMax} XP`;
+      document.getElementById('status-xp-bar').style.width = `${xpPct}%`;
+      document.getElementById('unspent-pts').textContent = userState.unspentPts;
+      document.getElementById('kpi-cf-rating').textContent = userState.rating;
+      document.getElementById('kpi-ladder-level').textContent = `Lvl ${userState.ladderLevel}`;
+      document.getElementById('kpi-zpd').textContent = `+${userState.zpdOffset}`;
+      document.getElementById('kpi-archetype').textContent = userState.archetype.name;
+      document.getElementById('primary-lang-badge').textContent = userState.primaryLang;
+      document.getElementById('explanation-style-select').value = userState.explanationStyle;
+
+      // Titles dropdown
+      const titleSel = document.getElementById('title-select');
+      titleSel.innerHTML = TITLES.map(t => {
+        const locked = userState.level < t.reqLvl;
+        return `<option value="${t.name}" ${locked ? 'disabled' : ''} ${userState.equippedTitle === t.name ? 'selected' : ''}>${t.name}${locked ? ` (Lv.${t.reqLvl})` : ''}</option>`;
+      }).join('');
+
+      // RPG Attributes grid
+      document.getElementById('rpg-stats-grid').innerHTML = Object.entries(userState.rpgStats).map(([k, val]) => `
+        <div class="p-2 rounded-xl bg-void-950/90 border border-slate-800 flex flex-col items-center gap-1">
+          <span class="text-[10px] font-mono text-slate-400">${k}</span>
+          <span class="text-sm font-mono font-bold text-white">${val}</span>
+          <button data-stat-up="${k}" ${userState.unspentPts <= 0 ? 'disabled' : ''}
+            class="w-full py-0.5 rounded bg-cyan-400/20 hover:bg-cyan-400/35 disabled:opacity-30 text-cyan-300 font-mono text-xs font-bold transition">+</button>
+        </div>
+      `).join('');
+
+      // Daily Quest ("Preparation to Become Strong")
+      const dq = userState.dailyQuest;
+      const dailyProb = CURATED_PROBLEMS.find(p => `${p.contestId}${p.index}` === dq.dailyProblemId) || CURATED_PROBLEMS[2];
+      document.getElementById('dq-streak').textContent = userState.streakDays;
+      document.getElementById('streak-shields').textContent = userState.streakShields;
+
+      const items = [
+        { key: 'daily', done: dq.dailyProblemDone, title: `Daily Target: ${dailyProb.name} (${dailyProb.rating})`, prog: dq.dailyProblemDone ? '1 / 1' : '0 / 1', actionText: dq.dailyProblemDone ? 'Done' : 'Complete', url: `https://codeforces.com/problemset/problem/${dailyProb.contestId}/${dailyProb.index}` },
+        { key: 'sprints', done: dq.sprintsDone >= 3, title: 'Read-Only Pattern Sprints', prog: `${Math.min(3, dq.sprintsDone)} / 3`, actionText: 'Go to Drills' },
+        { key: 'srs', done: dq.srsDone, title: 'Spaced-Repetition Feynman Check', prog: dq.srsDone ? '1 / 1' : '0 / 1', actionText: 'Go to SRS' },
+        { key: 'hack', done: dq.hackDone, title: 'Counterexample Hack Trial', prog: dq.hackDone ? '1 / 1' : '0 / 1', actionText: 'Go to Hacks' }
+      ];
+
+      document.getElementById('daily-quest-list').innerHTML = items.map(it => `
+        <div class="p-2.5 rounded-xl bg-void-950/90 border ${it.done ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${it.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-void-850 text-slate-500'}">${it.done ? '✓' : '○'}</span>
+            <div class="truncate">
+              ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-white hover:text-cyan-300">${it.title} ↗</a>` : `<span class="font-semibold ${it.done ? 'text-emerald-200 line-through' : 'text-slate-200'}">${it.title}</span>`}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-[11px] ${it.done ? 'text-emerald-400' : 'text-cyan-300'}">${it.prog}</span>
+            ${!it.done ? `<button data-dq-act="${it.key}" class="px-2 py-1 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/35 text-cyan-200 text-[10px] font-bold">${it.actionText}</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      const allDone = items.every(i => i.done);
+      const claimBtn = document.getElementById('claim-dq-btn');
+      claimBtn.disabled = !allDone || dq.claimed;
+      document.getElementById('claim-dq-label').textContent = dq.claimed ? 'Daily Reward Claimed ✓' : allDone ? 'Claim +250 XP & +3 Stat Pts!' : 'Complete All 4 to Claim';
+
+      // Radar Chart
+      const labels = CORE_TAGS.map(t => t === 'constructive algorithms' ? 'constructive' : t);
+      const effData = CORE_TAGS.map(t => userState.tagStats[t].eff);
+      const peakData = CORE_TAGS.map(t => userState.tagStats[t].peak);
+      const showDecay = document.getElementById('toggle-decay-overlay').checked;
+
+      if (runtime.charts.radar) runtime.charts.radar.destroy();
+      const datasets = [{
+        label: 'Time-Decayed Skill',
+        data: effData,
+        backgroundColor: 'rgba(0, 229, 255, 0.2)',
+        borderColor: '#00e5ff',
+        borderWidth: 2,
+        pointBackgroundColor: '#00e5ff'
+      }];
+      if (showDecay) {
+        datasets.push({
+          label: 'All-Time Peak',
+          data: peakData,
+          backgroundColor: 'rgba(168, 85, 247, 0.08)',
+          borderColor: 'rgba(168, 85, 247, 0.75)',
+          borderDash: [4, 4],
+          borderWidth: 1.5,
+          pointRadius: 2
+        });
+      }
+      runtime.charts.radar = new Chart(document.getElementById('radar-chart').getContext('2d'), {
+        type: 'radar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: Math.max(800, Math.min(...effData) - 200),
+              max: Math.max(...peakData) + 120,
+              grid: { color: 'rgba(148,163,184,0.14)' },
+              angleLines: { color: 'rgba(148,163,184,0.14)' },
+              pointLabels: { color: '#cbd5e1', font: { size: 11 } },
+              ticks: { display: false }
+            }
+          },
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }
+        }
+      });
+
+      // Observation vs Execution
+      const sortedWeak = [...CORE_TAGS].sort((a,b) => userState.tagStats[a].eff - userState.tagStats[b].eff).slice(0, 4);
+      document.getElementById('obs-exec-list').innerHTML = sortedWeak.map(tag => {
+        const s = userState.tagStats[tag];
+        const bottleneck = s.obs < s.exec ? 'Idea Bottleneck' : 'Execution Bottleneck';
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-slate-200 capitalize">${tag} <span class="text-slate-500 font-mono">(${s.eff})</span></span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${s.obs < s.exec ? 'bg-purple-500/15 text-purple-300' : 'bg-amber-500/15 text-amber-300'}">${bottleneck}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px] text-slate-400">
+              <div>
+                <div class="flex justify-between mb-0.5"><span>Observation</span><span class="font-mono text-slate-200">${s.obs}%</span></div>
+                <div class="h-1.5 rounded-full bg-void-950 overflow-hidden"><div class="h-full bg-purple-400" style="width:${s.obs}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mb-0.5"><span>Execution</span><span class="font-mono text-slate-200">${s.exec}%</span></div>
+                <div class="h-1.5 rounded-full bg-void-950 overflow-hidden"><div class="h-full bg-cyan-400" style="width:${s.exec}%"></div></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const decaying = CORE_TAGS.filter(t => userState.tagStats[t].daysIdle >= 18).sort((a,b) => userState.tagStats[b].daysIdle - userState.tagStats[a].daysIdle).slice(0, 2);
+      document.getElementById('decay-alerts').innerHTML = decaying.length
+        ? decaying.map(t => `<div>• <strong class="capitalize">${t}</strong>: ${userState.tagStats[t].daysIdle}d idle — refresh in your next Blue Gate.</div>`).join('')
+        : '<div>All core skills refreshed within the last 18 days.</div>';
+
+      // Verdict Doughnut
+      if (runtime.charts.verdict) runtime.charts.verdict.destroy();
+      const v = userState.verdicts;
+      runtime.charts.verdict = new Chart(document.getElementById('verdict-chart').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['AC', 'WA', 'TLE', 'RE', 'Other'],
+          datasets: [{ data: [v.OK, v.WRONG_ANSWER, v.TIME_LIMIT_EXCEEDED, v.RUNTIME_ERROR, v.OTHER], backgroundColor: ['#34d399', '#fb7185', '#fbbf24', '#a855f7', '#64748b'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } } }
+      });
+
+      const waPct = Math.round((v.WRONG_ANSWER / Math.max(1, v.OK + v.WRONG_ANSWER + v.TIME_LIMIT_EXCEEDED)) * 100);
+      document.getElementById('forensics-insight').innerHTML = `<strong class="text-rose-300">${waPct}% WA rate</strong> clusters around edge cases. Clear 1 Hack Trial before entering a Gate.`;
+
+      const isPy = /python|pypy/i.test(userState.primaryLang);
+      const pitfalls = isPy
+        ? ['Use sys.setrecursionlimit(300000) & sys.stdin.buffer.read() for fast I/O.', 'Prefer PyPy3 for loops; watch dict anti-hash collisions on integer keys.']
+        : ['Replace std::unordered_map with splitmix64 custom hash to stop anti-hash TLE.', 'Use vector + reserve() over nested map<int,set<int>> when N <= 2e5.'];
+      document.getElementById('lang-pitfalls').innerHTML = pitfalls.map(p => `<div class="p-2.5 rounded-lg bg-void-950/90 border border-slate-800 text-slate-300">${p}</div>`).join('');
+
+      const weakest = sortedWeak[0];
+      const strongest = [...CORE_TAGS].sort((a,b) => userState.tagStats[b].eff - userState.tagStats[a].eff)[0];
+      document.getElementById('growth-narrative').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20"><strong class="text-emerald-300">Win:</strong> <span class="capitalize font-semibold">${strongest}</span> (${userState.tagStats[strongest].eff}) leads your current rating.</div>
+        <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20"><strong class="text-rose-300">Gate Blocker:</strong> <span class="capitalize font-semibold">${weakest}</span> (${userState.tagStats[weakest].eff}) limits Div.2 C/D clears.</div>
+        <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20"><strong class="text-cyan-300">System Order:</strong> Clear 2 Red Gates + Daily Quest streak to reach Lv.${userState.level + 1}.</div>`;
+    }
+
+    // ==================== DUNGEON GATES (ARENA) ====================
+    function generateMashup() {
+      const m = runtime.mashup;
+      clearInterval(m.timerId);
+      m.running = false;
+      const durations = { balanced: 7200, weakness: 7200, speed: 3600, survival: 3600, warmup: 1200, duel: 5400 };
+      m.totalSeconds = durations[m.mode] || 7200;
+      m.secondsLeft = m.totalSeconds;
+      m.lives = 3;
+
+      const solvedSet = new Set(userState.solvedList || []);
+      const sortedWeak = [...CORE_TAGS].sort((a,b) => userState.tagStats[a].eff - userState.tagStats[b].eff);
+      const weakSet = new Set(sortedWeak.slice(0, 3));
+      const pool = CURATED_PROBLEMS.filter(p => !solvedSet.has(`${p.contestId}${p.index}`));
+      const work = pool.length >= 4 ? pool : [...CURATED_PROBLEMS];
+
+      let chosen = [];
+      if (m.mode === 'weakness') {
+        const w = work.filter(p => p.tags.some(t => weakSet.has(t)));
+        chosen = [...w, ...work].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
+      } else if (m.mode === 'speed') chosen = [...work].sort((a,b) => a.rating - b.rating).slice(0, 4);
+      else if (m.mode === 'warmup') chosen = [...work].sort((a,b) => a.rating - b.rating).slice(0, 2);
+      else chosen = [...work].sort(() => Math.random() - 0.5).slice(0, 4).sort((a,b) => a.rating - b.rating);
+
+      const letters = ['A', 'B', 'C', 'D'];
+      m.problems = chosen.map((p, idx) => ({ ...p, slot: letters[idx], status: 'pending', waCount: 0, hintLevel: 0, ghostMin: Math.max(8, Math.round(p.medianMin * (0.75 + idx * 0.08))) }));
+      renderArena();
+    }
+
+    function computeArenaPerformance() {
+      const m = runtime.mashup;
+      const solved = m.problems.filter(p => p.status === 'ac');
+      if (solved.length === 0) return { perf: Math.max(800, userState.rating - 180), delta: -35 };
+      const avgSolved = solved.reduce((s, p) => s + p.rating, 0) / solved.length;
+      const penalty = m.problems.reduce((s, p) => s + p.waCount * 18, 0);
+      const perf = Math.round(avgSolved + (solved.length / m.problems.length) * 260 - penalty);
+      return { perf, delta: Math.round((perf - userState.rating) / 4) };
+    }
+
+    function renderArena() {
+      const m = runtime.mashup;
+      document.getElementById('arena-timer').textContent = formatTime(m.secondsLeft);
+      const { perf, delta } = computeArenaPerformance();
+      document.getElementById('arena-perf').textContent = perf;
+      const dEl = document.getElementById('arena-delta');
+      dEl.textContent = `(${delta >= 0 ? '+' : ''}${delta})`;
+      dEl.className = `text-xs font-mono font-semibold ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      document.getElementById('survival-lives-wrap').classList.toggle('hidden', m.mode !== 'survival');
+      document.getElementById('survival-lives').textContent = '♥'.repeat(Math.max(0, m.lives)) + '♡'.repeat(Math.max(0, 3 - m.lives));
+      document.getElementById('duel-bar').classList.toggle('hidden', m.mode !== 'duel');
+      document.getElementById('start-pause-btn').innerHTML = m.running
+        ? '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause'
+        : '<i data-lucide="play" class="w-3.5 h-3.5"></i> ' + (m.secondsLeft < m.totalSeconds ? 'Resume' : 'Enter Gate');
+
+      renderDuelRoomBanner();
+      document.getElementById('arena-problems').innerHTML = m.problems.map((p, idx) => {
+        const isSolved = p.status === 'ac';
+        const dr = runtime.duelRoom;
+        const rivalSolvedList = dr.active ? (dr.role === 'host' ? dr.guestSolved : dr.hostSolved) : [];
+        const rivalClaimed = dr.active && rivalSolvedList.includes(p.slot);
+        const lockedByRival = rivalClaimed && dr.lockout && !isSolved;
+        const showTags = !m.tagBlind || isSolved || p.status === 'skipped' || p.hintLevel >= 1;
+        return `
+          <div class="sys-panel rounded-2xl p-4 border ${isSolved ? 'border-emerald-400/50 bg-emerald-500/5' : 'border-cyan-500/20'} flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-void-950 border border-cyan-500/35 flex items-center justify-center font-mono font-bold text-sm text-cyan-300">${p.slot}</span>
+                  <div>
+                    <a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-white hover:text-cyan-300 transition flex items-center gap-1">${p.name} <i data-lucide="external-link" class="w-3 h-3 text-slate-400"></i></a>
+                    <div class="text-[11px] font-mono text-slate-400">CF ${p.contestId}${p.index} · Rating ${p.rating} · Median ${p.medianMin}m</div>
+                  </div>
+                </div>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full ${isSolved ? 'bg-emerald-500/20 text-emerald-300' : lockedByRival ? 'bg-purple-500/25 text-purple-200' : p.waCount > 0 ? 'bg-rose-500/20 text-rose-300' : 'bg-void-950 text-slate-400'}">
+                  ${isSolved ? `CLEARED${p.waCount ? ' (-' + p.waCount + ')' : ''}` : lockedByRival ? 'LOCKED BY RIVAL' : rivalClaimed ? 'RIVAL AC' : p.waCount > 0 ? `WA ×${p.waCount}` : p.status === 'skipped' ? 'Skipped' : 'Active'}
+                </span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${showTags ? p.tags.map(t => `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">${t}</span>`).join('') : '<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-void-950 text-slate-400 border border-slate-700">Tag-Blind Active</span>'}
+              </div>
+              ${p.hintLevel >= 2 ? `<div class="mt-2.5 p-2.5 rounded-lg bg-purple-500/10 border border-purple-500/30 text-xs text-purple-200"><strong>Socratic Nudge:</strong> ${p.hints[userState.explanationStyle] || p.hints.examples}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/80">
+              <div class="flex items-center gap-1.5">
+                <button data-arena-action="ac" data-idx="${idx}" ${lockedByRival ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-35 border border-emerald-500/40 text-emerald-300 text-xs font-bold">AC</button>
+                <button data-arena-action="wa" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold">+WA</button>
+                <button data-arena-action="skip" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-void-950 border border-slate-700 text-slate-300 text-xs">Skip</button>
+                ${isSolved ? `<button data-arena-action="arise" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-xs font-extrabold">ARISE!</button>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-arena-action="hint" data-idx="${idx}" class="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px]">${p.hintLevel === 0 ? 'Hint' : p.hintLevel === 1 ? 'Nudge' : 'Bridge'}</button>
+                <button data-arena-action="zen" data-idx="${idx}" class="px-2 py-1 rounded-lg bg-void-950 border border-slate-700 text-slate-300 text-[11px]">Zen</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const elapsedMin = Math.floor((m.totalSeconds - m.secondsLeft) / 60);
+      document.getElementById('ghost-splits').innerHTML = m.problems.map(p => {
+        const ahead = m.ghostEnabled && elapsedMin >= p.ghostMin;
+        return `<div class="p-2.5 rounded-xl bg-void-950 border border-slate-800"><div class="flex justify-between font-mono text-[11px]"><span class="text-cyan-400 font-bold">Slot ${p.slot}</span><span class="${ahead ? 'text-purple-300' : 'text-slate-500'}">Ghost ${p.ghostMin}m</span></div><div class="text-[11px] mt-1 ${p.status === 'ac' ? 'text-emerald-400' : ahead ? 'text-amber-300' : 'text-slate-400'}">${p.status === 'ac' ? 'Cleared!' : ahead ? 'Ghost ahead' : 'On pace'}</div></div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openZenReader(p) {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div><span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">Zen Reader</span><h3 class="text-base font-bold text-white mt-1">${p.slot}. ${p.name} (CF ${p.contestId}${p.index})</h3></div>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 text-xs font-mono">
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-slate-400 text-[10px]">Complexity</div><div class="text-emerald-300 font-bold mt-0.5">O(N log N)</div></div>
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-slate-400 text-[10px]">Problem DNA</div><div class="text-cyan-300 font-bold mt-0.5">${p.dna}</div></div>
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-slate-400 text-[10px]">Rating</div><div class="text-amber-300 font-bold mt-0.5">${p.rating}</div></div>
+        </div>
+        <div class="p-4 rounded-xl bg-void-950/80 border border-slate-800 text-xs text-slate-300 mb-4">
+          <strong class="text-white">Socratic Guidance (${userState.explanationStyle}):</strong> ${p.hints[userState.explanationStyle] || p.hints.examples}
+        </div>
+        <div class="flex justify-end"><a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyan-400 text-void-950 font-bold text-xs">Open on Codeforces ↗</a></div>
+      `);
+    }
+
+    function openBridgingLadder(p) {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-white">Bridging Ladder → ${p.name} (${p.rating})</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800">Step 1 (${Math.max(800, p.rating-300)}): Foundational <strong>${p.tags[0]}</strong> drill</div>
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800">Step 2 (${Math.max(900, p.rating-150)}): Combine ${p.tags[0]} + ${p.tags[1] || 'implementation'}</div>
+          <div class="p-3 rounded-xl bg-void-950 border border-purple-500/35">Step 3 (${p.rating}): Unassisted Rematch on <strong>${p.name}</strong> (+7d)</div>
+        </div>
+      `);
+    }
+
+    function showPostContestDebrief() {
+      clearInterval(runtime.mashup.timerId);
+      runtime.mashup.running = false;
+      const { perf, delta } = computeArenaPerformance();
+      const solved = runtime.mashup.problems.filter(p => p.status === 'ac');
+      const failed = runtime.mashup.problems.filter(p => p.status !== 'ac');
+      const mult = runtime.mashup.mode === 'weakness' ? 1.5 : 1;
+      const earnedXP = Math.round((solved.length * 90 + (delta > 0 ? 60 : 20)) * mult);
+      if (delta > 0) userState.ladderLevel = Math.min(80, userState.ladderLevel + 1);
+      failed.forEach(p => {
+        const pid = `${p.contestId}${p.index}`;
+        if (!userState.srsQueue.some(x => x.id === pid)) {
+          userState.srsQueue.unshift({ id: pid, name: p.name, tag: p.tags[0], rating: p.rating, due: 'Today', interval: 3, reason: 'Failed in Dungeon Gate' });
+        }
+      });
+      awardXP(earnedXP, `Gate Cleared (${solved.length}/${runtime.mashup.problems.length})`);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-white">[SYSTEM] Gate Clear Report</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid grid-cols-3 gap-3 mb-4 text-center">
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-[10px] text-slate-400">Cleared</div><div class="text-xl font-mono font-bold text-white">${solved.length}/${runtime.mashup.problems.length}</div></div>
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-[10px] text-slate-400">XP Earned</div><div class="text-xl font-mono font-bold text-cyan-300">+${earnedXP}</div></div>
+          <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-[10px] text-slate-400">Perf</div><div class="text-xl font-mono font-bold text-purple-300">${perf}</div></div>
+        </div>
+        <div class="flex justify-end"><button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-cyan-400 text-void-950 font-bold text-xs">Confirm</button></div>
+      `);
+    }
+
+    // ==================== PRACTICE, SRS & SHADOW ARMY ====================
+    function renderPractice() {
+      const filter = document.getElementById('rec-tag-filter').value;
+      const solvedSet = new Set(userState.solvedList || []);
+      const targetRating = userState.rating + userState.zpdOffset;
+      const items = CURATED_PROBLEMS
+        .filter(p => !solvedSet.has(`${p.contestId}${p.index}`))
+        .filter(p => filter === 'all' || p.tags.includes(filter))
+        .sort((a,b) => Math.abs(a.rating - targetRating) - Math.abs(b.rating - targetRating))
+        .slice(0, 6);
+
+      document.getElementById('recommended-list').innerHTML = items.map(p => {
+        const pid = `${p.contestId}${p.index}`;
+        const tag = p.tags[0];
+        return `
+          <div class="p-4 rounded-xl bg-void-950/90 border border-slate-800 hover:border-cyan-500/35 transition space-y-2.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-white hover:text-cyan-300 flex items-center gap-1.5">
+                  <span class="font-mono text-cyan-400">${pid}</span> ${p.name} <i data-lucide="external-link" class="w-3 h-3 text-slate-500"></i>
+                </a>
+                <div class="text-[11px] text-slate-400 mt-0.5">DNA: <span class="text-purple-300 font-medium">${p.dna}</span> · Targets <span class="capitalize text-slate-200">${tag}</span></div>
+              </div>
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-void-900 border border-slate-700 text-amber-300">${p.rating}</span>
+            </div>
+            <div class="flex justify-end gap-1.5">
+              <button data-rec-hint="${pid}" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 text-[11px] font-medium">Socratic Hint</button>
+              <button data-rec-solve="${pid}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Mark AC (+80 XP)</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('shadow-count').textContent = `${userState.shadowArmy.length} Shadows`;
+      document.getElementById('shadow-army-list').innerHTML = userState.shadowArmy.map(s => `
+        <div class="p-2.5 rounded-xl bg-void-950/90 border border-purple-500/30 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-mono text-purple-300 font-bold">${s.id}</span> <span class="text-white font-semibold">${s.name}</span>
+            <div class="text-[10px] text-slate-400">Rating ${s.rating} · Extracted ${s.extractedAt}</div>
+          </div>
+          <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-purple-500/25 text-purple-200">${s.grade}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('srs-count').textContent = `${userState.srsQueue.length} queued`;
+      document.getElementById('srs-list').innerHTML = userState.srsQueue.map((item, i) => `
+        <div class="p-3 rounded-xl bg-void-950/90 border border-slate-800 space-y-2">
+          <div class="flex justify-between items-start gap-2">
+            <div><div class="text-xs font-bold text-white">${item.id} · ${item.name}</div><div class="text-[11px] text-slate-400">${item.reason}</div></div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 shrink-0">${item.due}</span>
+          </div>
+          <button data-srs-explain="${i}" class="w-full py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-cyan-300 font-semibold">Feynman Explain-Back (+60 XP)</button>
+        </div>
+      `).join('');
+
+      document.getElementById('nemesis-list').innerHTML = userState.nemesis.map((n, i) => `
+        <div class="p-3 rounded-xl bg-void-950/90 border ${n.unlocked ? 'border-rose-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+          <div><div class="text-xs font-bold text-white">${n.id} · ${n.name}</div><div class="text-[11px] text-slate-400">Rating ${n.rating} · Past hit: <span class="text-rose-400">${n.lostPts}</span></div></div>
+          <button data-nemesis-idx="${i}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${n.unlocked ? 'bg-rose-500 hover:bg-rose-400 text-white' : 'bg-void-900 text-slate-500'}">${n.unlocked ? 'Rematch!' : 'Locked'}</button>
+        </div>
+      `).join('');
+    }
+
+    function openFeynmanModal(idx) {
+      const item = userState.srsQueue[idx];
+      if (!item) return;
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-bold text-white">Feynman Explain-Back: ${item.name}</h3>
+          <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">Summarize the key invariant in 2 sentences to double the SM-2 review interval and earn +60 XP.</p>
+        <textarea id="feynman-text" rows="4" placeholder="Why does this reduction hold?..." class="w-full rounded-xl bg-void-950 border border-slate-700 p-3 text-xs text-white mb-3"></textarea>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-3 py-1.5 rounded-lg bg-void-900 text-slate-300 text-xs">Cancel</button>
+          <button id="submit-feynman-btn" class="px-4 py-1.5 rounded-lg bg-emerald-400 text-void-950 font-bold text-xs">Verify &amp; Claim +60 XP</button>
+        </div>
+      `);
+      document.getElementById('submit-feynman-btn').addEventListener('click', () => {
+        if (document.getElementById('feynman-text').value.trim().length < 15) {
+          showSystemAlert('Write a short explanation of the invariant first.', 'warn'); return;
+        }
+        item.interval *= 2;
+        item.due = `In ${item.interval}d`;
+        userState.dailyQuest.srsDone = true;
+        closeModal();
+        awardXP(60, `Mastered ${item.id} invariant!`);
+      });
+    }
+
+    // ==================== DRILLS & SKILL TREE ====================
+    function renderSprint() {
+      const q = SPRINT_QUESTIONS[runtime.sprint.idx % SPRINT_QUESTIONS.length];
+      document.getElementById('sprint-streak').textContent = runtime.sprint.streak;
+      document.getElementById('sprint-clock').textContent = `${runtime.sprint.seconds}s`;
+      document.getElementById('sprint-card').innerHTML = `
+        <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-white">${q.title}</span><span class="text-[10px] font-mono px-2 py-0.5 rounded bg-void-900 text-cyan-300 border border-slate-800">${q.constraints}</span></div>
+        <p class="text-xs text-slate-300">${q.prompt}</p>
+        <div class="grid grid-cols-1 gap-2 pt-1">${q.options.map((opt, i) => `<button data-sprint-opt="${i}" class="text-left px-3 py-2 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-800 text-xs text-slate-200 transition"><span class="font-mono text-cyan-400 mr-1.5">${String.fromCharCode(65+i)}.</span>${opt}</button>`).join('')}</div>`;
+    }
+
+    function renderHack() {
+      const h = HACK_CHALLENGES[runtime.hack.idx % HACK_CHALLENGES.length];
+      document.getElementById('hack-score').textContent = `Hacks: ${runtime.hack.solved} / ${HACK_CHALLENGES.length}`;
+      document.getElementById('hack-input').placeholder = h.placeholder;
+      document.getElementById('hack-container').innerHTML = `
+        <div class="text-xs font-bold text-white">${h.title}</div>
+        <p class="text-xs text-slate-400">${h.problem}</p>
+        <pre class="p-3 rounded-xl bg-void-950 border border-slate-800 font-mono text-[11px] text-rose-200 overflow-x-auto">${h.code}</pre>
+        <div id="hack-result" class="text-xs font-medium min-h-[1.25rem]"></div>`;
+    }
+
+    function renderSkillTree() {
+      const svg = document.getElementById('skill-tree-svg');
+      const colors = { mastered: { fill: '#064e3b', stroke: '#34d399', text: '#a7f3d0' }, ready: { fill: '#083344', stroke: '#00e5ff', text: '#a5f3fc' }, decaying: { fill: '#78350f', stroke: '#fbbf24', text: '#fde68a' }, locked: { fill: '#1e293b', stroke: '#475569', text: '#94a3b8' } };
+      const map = Object.fromEntries(SKILL_TREE_NODES.map(n => [n.id, n]));
+      let edges = '';
+      SKILL_TREE_NODES.forEach(n => n.req.forEach(r => { edges += `<line x1="${map[r].x+62}" y1="${map[r].y}" x2="${n.x-62}" y2="${n.y}" stroke="#334155" stroke-width="2" stroke-dasharray="${n.status==='locked'?'4 4':''}"/>`; }));
+      const nodes = SKILL_TREE_NODES.map(n => {
+        const c = colors[n.status], sel = n.id === runtime.selectedTreeNode;
+        return `<g data-tree-node="${n.id}" class="cursor-pointer"><rect x="${n.x-64}" y="${n.y-26}" width="128" height="52" rx="12" fill="${c.fill}" stroke="${sel?'#ffffff':c.stroke}" stroke-width="${sel?'2.5':'1.5'}"/><text x="${n.x}" y="${n.y-4}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700" font-family="Inter, sans-serif">${n.label}</text><text x="${n.x}" y="${n.y+14}" text-anchor="middle" fill="${c.text}" font-size="10" font-family="JetBrains Mono, monospace">Eff ${n.rating}</text></g>`;
+      }).join('');
+      svg.innerHTML = edges + nodes;
+
+      const sel = map[runtime.selectedTreeNode] || SKILL_TREE_NODES[0];
+      document.getElementById('skill-node-detail').innerHTML = `
+        <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">${sel.label}</h3><span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-void-900 border border-slate-700 text-cyan-300">${sel.status}</span></div>
+        <p class="text-xs text-slate-300">${sel.desc}</p>
+        <div class="text-xs text-slate-400">Prerequisites: <span class="text-slate-200">${sel.req.length ? sel.req.map(r => map[r].label).join(', ') : 'Foundational'}</span></div>
+        <button id="launch-boss-btn" type="button" class="w-full py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition">Launch Red Gate Boss Raid</button>`;
+      document.getElementById('launch-boss-btn').addEventListener('click', () => {
+        runtime.mashup.mode = 'weakness';
+        generateMashup();
+        switchTab('arena');
+        showSystemAlert(`Red Gate opened for ${sel.label}!`, 'info');
+      });
+    }
+
+    // ==================== GUILD & ROI ANALYTICS ====================
+    function renderGuildTable() {
+      document.getElementById('guild-table-body').innerHTML = runtime.guildRows.map((r, i) => `
+        <tr class="${r.cf_handle === userState.handle ? 'bg-cyan-500/10' : ''}">
+          <td class="py-2.5 pr-3 font-mono text-slate-400">#${i+1}</td>
+          <td class="py-2.5 pr-3 font-mono font-bold text-white">${r.cf_handle} ${r.cf_handle === userState.handle ? '<span class="text-[10px] text-cyan-300">(You)</span>' : ''}</td>
+          <td class="py-2.5 pr-3 font-mono font-bold text-purple-300">${r.hunter_rank}</td>
+          <td class="py-2.5 pr-3 text-slate-300">${r.equipped_title || 'Hunter'}</td>
+          <td class="py-2.5 pr-3 font-mono text-cyan-300">Lv.${r.level} <span class="text-slate-500">(${r.xp} XP)</span></td>
+          <td class="py-2.5 pr-3 font-mono text-white">${r.cf_rating}</td>
+          <td class="py-2.5 font-mono text-amber-300">${r.streak_days}d</td>
+        </tr>`).join('');
+    }
+
+    function renderAnalytics() {
+      renderGuildTable();
+      const target = Number(document.getElementById('roi-target-select').value);
+      const hrs = Number(document.getElementById('roi-hours-slider').value);
+      document.getElementById('roi-hours-val').textContent = `${hrs} hrs/wk`;
+      document.getElementById('roi-eta-val').textContent = `~${Math.max(2, Math.round(Math.max(50, target - userState.rating) / (hrs * 2.4)))} weeks`;
+
+      const weights = { 'dp': 1.35, 'greedy': 1.25, 'math': 1.15, 'graphs': 1.1, 'trees': 1.05, 'binary search': 1.0, 'data structures': 1.2, 'constructive algorithms': 1.1 };
+      const roiTags = CORE_TAGS.map(t => ({ tag: t === 'constructive algorithms' ? 'constructive' : t, roi: Number(((Math.max(20, target - userState.tagStats[t].eff) / 100) * (weights[t] || 1) * (hrs / 10)).toFixed(1)) })).sort((a,b) => b.roi - a.roi);
+
+      if (runtime.charts.roi) runtime.charts.roi.destroy();
+      runtime.charts.roi = new Chart(document.getElementById('roi-chart').getContext('2d'), {
+        type: 'bar',
+        data: { labels: roiTags.map(x => x.tag), datasets: [{ data: roiTags.map(x => x.roi * 10), backgroundColor: roiTags.map((_, i) => i < 2 ? '#00e5ff' : i < 4 ? '#a855f7' : '#334155'), borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } } }, plugins: { legend: { display: false } } }
+      });
+
+      const skipMin = Number(document.getElementById('skip-min-slider').value);
+      document.getElementById('skip-min-val').textContent = `${skipMin} min`;
+      const optDist = Math.abs(skipMin - 25);
+      document.getElementById('sim-probs').textContent = (3.48 - optDist * 0.018).toFixed(2);
+      const estDelta = Math.round(28 - optDist * 1.4);
+      const sd = document.getElementById('sim-delta');
+      sd.textContent = `${estDelta >= 0 ? '+' : ''}${estDelta} pts`;
+      sd.className = `text-base font-mono font-bold ${estDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      if (runtime.charts.chrono) runtime.charts.chrono.destroy();
+      runtime.charts.chrono = new Chart(document.getElementById('chrono-chart').getContext('2d'), {
+        type: 'line',
+        data: { labels: ['8 AM', '11 AM', '2 PM', '5 PM', '8 PM', '11 PM', '1 AM'], datasets: [{ data: [72, 81, 76, 69, 78, 54, 41], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.14)', fill: true, tension: 0.35 }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { min: 30, max: 100, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } } }, plugins: { legend: { display: false } } }
+      });
+
+      const rankObj = getHunterRank(userState.level);
+      const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="156" viewBox="0 0 540 156">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#050811"/><stop offset="100%" stop-color="#1e1038"/></linearGradient></defs>
+  <rect width="540" height="156" rx="16" fill="url(#bg)" stroke="#00e5ff" stroke-opacity="0.5"/>
+  <text x="24" y="34" fill="#00e5ff" font-family="monospace" font-size="11" font-weight="700">CF ASCEND · THE SYSTEM · ${rankObj.code}</text>
+  <text x="24" y="68" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="800">${userState.handle}</text>
+  <text x="24" y="92" fill="#c084fc" font-family="monospace" font-size="12">Title: ${userState.equippedTitle} · LV. ${userState.level}</text>
+  <text x="24" y="124" fill="#34d399" font-family="monospace" font-size="12">CF ${userState.rating} · Ladder Lvl ${userState.ladderLevel} · Streak ${userState.streakDays}d · Shadows ${userState.shadowArmy.length}</text>
+</svg>`;
+      document.getElementById('svg-card-preview').innerHTML = svgMarkup;
+      document.getElementById('copy-svg-btn').dataset.svg = svgMarkup;
+    }
+
+    // ==================== STUDIO ====================
+    function renderGraph(highlightSet = new Set()) {
+      const lines = document.getElementById('graph-input').value.trim().split('\n').filter(Boolean);
+      const directed = document.getElementById('graph-directed').checked;
+      const nodesSet = new Set(), edges = [];
+      for (const line of lines) {
+        const parts = line.trim().split(/\s+/);
+        if (parts.length >= 2) { nodesSet.add(parts[0]); nodesSet.add(parts[1]); edges.push({ u: parts[0], v: parts[1], w: parts[2] || '' }); }
+      }
+      const nodes = [...nodesSet];
+      const svg = document.getElementById('graph-canvas');
+      if (!nodes.length) { svg.innerHTML = ''; return; }
+      const cx = 220, cy = 125, r = Math.min(95, 45 + nodes.length * 6), pos = {};
+      nodes.forEach((n, i) => { const a = (2*Math.PI*i)/nodes.length - Math.PI/2; pos[n] = { x: cx + r*Math.cos(a), y: cy + r*Math.sin(a) }; });
+      const defs = directed ? `<defs><marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00e5ff"/></marker></defs>` : '';
+      const edgeSvg = edges.map(e => `<line x1="${pos[e.u].x}" y1="${pos[e.u].y}" x2="${pos[e.v].x}" y2="${pos[e.v].y}" stroke="#475569" stroke-width="2" ${directed ? 'marker-end="url(#arrow)"' : ''}/>${e.w ? `<text x="${(pos[e.u].x+pos[e.v].x)/2}" y="${(pos[e.u].y+pos[e.v].y)/2-4}" text-anchor="middle" fill="#fbbf24" font-size="10" font-family="monospace">${e.w}</text>` : ''}`).join('');
+      const nodeSvg = nodes.map(n => `<g><circle cx="${pos[n].x}" cy="${pos[n].y}" r="16" fill="${highlightSet.has(n)?'#059669':'#0e172a'}" stroke="${highlightSet.has(n)?'#34d399':'#00e5ff'}" stroke-width="2"/><text x="${pos[n].x}" y="${pos[n].y+4}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" font-family="monospace">${n}</text></g>`).join('');
+      svg.innerHTML = defs + edgeSvg + nodeSvg;
+    }
+
+    function runBfsTrace() {
+      const lines = document.getElementById('graph-input').value.trim().split('\n').filter(Boolean);
+      const directed = document.getElementById('graph-directed').checked;
+      const adj = {}; let first = null;
+      for (const line of lines) {
+        const [u, v] = line.trim().split(/\s+/);
+        if (!u || !v) continue;
+        if (!first) first = u;
+        (adj[u] = adj[u] || []).push(v);
+        if (!directed) (adj[v] = adj[v] || []).push(u);
+      }
+      if (!first) return;
+      const order = [], vis = new Set([first]), q = [first];
+      while (q.length) { const cur = q.shift(); order.push(cur); for (const nxt of (adj[cur] || [])) if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); } }
+      const lit = new Set();
+      order.forEach((node, idx) => setTimeout(() => { lit.add(node); renderGraph(lit); document.getElementById('bfs-order-bar').textContent = `BFS Order from ${first}: ${order.slice(0, idx+1).join(' → ')}`; }, idx * 300));
+    }
+
+    function renderJournal() {
+      document.getElementById('journal-list').innerHTML = userState.journal.map(j => `
+        <div class="p-2.5 rounded-xl bg-void-950 border border-slate-800 flex items-start justify-between gap-2 text-xs">
+          <div><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 mr-1.5">${j.cat}</span><span class="text-slate-200">${j.note}</span></div>
+          <button data-del-journal="${j.id}" class="text-slate-500 hover:text-rose-400 shrink-0">×</button>
+        </div>`).join('');
+      const lex = [
+        { cue: '"Minimize the maximum"', pattern: 'Binary Search on Answer + Greedy', ref: 'CF 1971F' },
+        { cue: '"Count pairs / greetings"', pattern: 'Sort + Fenwick Inversion Count', ref: 'CF 1915F' },
+        { cue: '"Huge budget, small value sum"', pattern: 'Invert Knapsack DP State', ref: 'CF 1974E' },
+        { cue: '"Min weight edge in cycle"', pattern: 'Descending DSU + Tree Path', ref: 'CF 1927F' }
+      ];
+      document.getElementById('lexicon-list').innerHTML = lex.map(l => `<div class="p-2 rounded-lg bg-void-950/70 border border-slate-800 flex items-center justify-between gap-2"><div><span class="text-cyan-300 font-medium">${l.cue}</span> → <span class="text-slate-200">${l.pattern}</span></div><span class="font-mono text-[10px] text-slate-400 shrink-0">${l.ref}</span></div>`).join('');
+    }
+
+    // ==================== NAVIGATION & EVENT WIRING ====================
+    function switchTab(tabId) {
+      runtime.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      if (tabId === 'dashboard') renderDashboard();
+      if (tabId === 'arena') renderArena();
+      if (tabId === 'practice') renderPractice();
+      if (tabId === 'drills') { renderSprint(); renderHack(); renderSkillTree(); }
+      if (tabId === 'analytics') { fetchGuildLeaderboard(); renderAnalytics(); }
+      if (tabId === 'studio') { renderGraph(); renderJournal(); }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderDashboard(); renderArena(); renderPractice(); renderSprint(); renderHack(); renderSkillTree(); renderAnalytics(); renderGraph(); renderJournal();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Midnight countdown ticker
+    function updateMidnightClock() {
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(24, 0, 0, 0);
+      document.getElementById('dq-countdown').textContent = `${formatTime((end - now) / 1000)} left`;
+    }
+    setInterval(updateMidnightClock, 1000);
+    updateMidnightClock();
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+      if (window.innerWidth < 768) document.getElementById('nav-bar').classList.add('hidden');
+    }));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('nav-bar').classList.toggle('hidden'));
+    document.getElementById('handle-form').addEventListener('submit', (e) => { e.preventDefault(); syncCodeforcesHandle(document.getElementById('handle-input').value); });
+    document.getElementById('cloud-auth-btn').addEventListener('click', openCloudPortal);
+
+    document.getElementById('team-mode-btn').addEventListener('click', () => {
+      openModal(`
+        <div class="flex items-center justify-between mb-3"><h3 class="text-base font-bold text-white">ICPC 3-Hunter Raid Party</h3><button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+        <p class="text-xs text-slate-400 mb-3">Merge 3 Codeforces handles to compute a combined Raid Party skill vector.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
+          <input id="icpc-h1" value="${userState.handle}" class="px-3 py-2 text-xs font-mono rounded-lg bg-void-950 border border-slate-700 text-white" />
+          <input id="icpc-h2" value="teammate_dp" class="px-3 py-2 text-xs font-mono rounded-lg bg-void-950 border border-slate-700 text-white" />
+          <input id="icpc-h3" value="teammate_graphs" class="px-3 py-2 text-xs font-mono rounded-lg bg-void-950 border border-slate-700 text-white" />
+        </div>
+        <div class="flex justify-end"><button id="apply-icpc-btn" class="px-4 py-1.5 rounded-lg bg-cyan-400 text-void-950 font-bold text-xs">Form Raid Party</button></div>
+      `);
+      document.getElementById('apply-icpc-btn').addEventListener('click', () => {
+        userState.tagStats.dp.eff = Math.min(2400, userState.tagStats.dp.eff + 130);
+        userState.tagStats.graphs.eff = Math.min(2400, userState.tagStats.graphs.eff + 100);
+        persistState(); closeModal(); renderAll();
+        showSystemAlert('ICPC Raid Party skill vector computed!', 'success');
+      });
+    });
+
+    // Daily Quest actions & Stat allocation
+    document.getElementById('daily-quest-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dq-act]');
+      if (!btn) return;
+      const act = btn.dataset.dqAct;
+      if (act === 'daily') {
+        userState.dailyQuest.dailyProblemDone = true;
+        awardXP(90, 'Daily Calibrated Problem cleared!');
+      } else if (act === 'sprints' || act === 'hack') switchTab('drills');
+      else if (act === 'srs') switchTab('practice');
+    });
+
+    document.getElementById('claim-dq-btn').addEventListener('click', () => {
+      if (userState.dailyQuest.claimed) return;
+      userState.dailyQuest.claimed = true;
+      userState.streakDays++;
+      userState.unspentPts += 3;
+      awardXP(250, 'Daily Quest Complete! +3 Stat Points & Streak +1');
+    });
+
+    document.getElementById('rpg-stats-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-stat-up]');
+      if (!btn || userState.unspentPts <= 0) return;
+      const k = btn.dataset.statUp;
+      userState.rpgStats[k]++;
+      userState.unspentPts--;
+      persistState();
+      renderDashboard();
+      showSystemAlert(`Upgraded ${k} to ${userState.rpgStats[k]}!`, 'info');
+    });
+
+    document.getElementById('title-select').addEventListener('change', (e) => {
+      userState.equippedTitle = e.target.value;
+      persistState(true);
+      renderAnalytics();
+      showSystemAlert(`Equipped title: ${userState.equippedTitle}`, 'info');
+    });
+
+    document.getElementById('toggle-decay-overlay').addEventListener('change', renderDashboard);
+    document.getElementById('explanation-style-select').addEventListener('change', (e) => { userState.explanationStyle = e.target.value; persistState(); showSystemAlert(`Socratic hints set to: ${e.target.value}`, 'info'); });
+    document.getElementById('goto-arena-cta').addEventListener('click', () => switchTab('arena'));
+    document.getElementById('open-micro-btn').addEventListener('click', () => { switchTab('drills'); showSystemAlert('15-Min Instant Dungeon: Clear 1 Pattern Sprint + 1 Hack!', 'info'); });
+
+    // Arena events
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+      runtime.mashup.mode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        const active = b.dataset.mode === runtime.mashup.mode;
+        b.className = `mode-btn px-3 py-2 rounded-xl border text-left transition ${active ? 'bg-cyan-500/15 border-cyan-400/50 text-cyan-200' : 'bg-void-950 border-slate-800 text-slate-300 hover:border-slate-700'}`;
+      });
+      generateMashup();
+    }));
+
+    document.getElementById('tag-blind-toggle').addEventListener('change', (e) => { runtime.mashup.tagBlind = e.target.checked; renderArena(); });
+    document.getElementById('ghost-race-toggle').addEventListener('change', (e) => { runtime.mashup.ghostEnabled = e.target.checked; renderArena(); });
+    document.getElementById('struggle-slider').addEventListener('input', (e) => { runtime.mashup.struggleMin = Number(e.target.value); document.getElementById('struggle-threshold-val').textContent = `${e.target.value} min`; });
+    document.getElementById('generate-mashup-btn').addEventListener('click', () => { generateMashup(); showSystemAlert('New Dungeon Gate opened!', 'info'); });
+    document.getElementById('start-pause-btn').addEventListener('click', () => {
+      const m = runtime.mashup;
+      if (m.running) { clearInterval(m.timerId); m.running = false; }
+      else {
+        m.running = true; clearInterval(m.timerId);
+        m.timerId = setInterval(() => { if (m.secondsLeft > 0) { m.secondsLeft--; document.getElementById('arena-timer').textContent = formatTime(m.secondsLeft); } else showPostContestDebrief(); }, 1000);
+      }
+      renderArena();
+    });
+    document.getElementById('poll-cf-btn').addEventListener('click', async () => {
+      if (!userState.isLiveCF) { showSystemAlert('Sync a real Codeforces handle in the top bar first.', 'info'); return; }
+      await syncCodeforcesHandle(userState.handle);
+      const set = new Set(userState.solvedList);
+      runtime.mashup.problems.forEach(p => {
+        if (p.status !== 'ac' && set.has(`${p.contestId}${p.index}`)) {
+          p.status = 'ac';
+          if (runtime.duelRoom.active) syncDuelSolve(p.slot);
+        }
+      });
+      renderArena();
+    });
+    document.getElementById('finish-contest-btn').addEventListener('click', showPostContestDebrief);
+    document.getElementById('export-cc-btn').addEventListener('click', () => {
+      const payload = runtime.mashup.problems.map(p => ({ name: `${p.slot}. ${p.name}`, group: `CF Ascend - ${runtime.mashup.mode}`, url: `https://codeforces.com/problemset/problem/${p.contestId}/${p.index}`, timeLimit: 2000, memoryLimit: 256 }));
+      copyText(JSON.stringify(payload, null, 2), 'Copied Competitive Companion JSON!');
+    });
+
+    document.getElementById('arena-problems').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-arena-action]');
+      if (!btn) return;
+      const p = runtime.mashup.problems[Number(btn.dataset.idx)];
+      if (!p) return;
+      const act = btn.dataset.arenaAction;
+      if (act === 'ac') {
+        const dr = runtime.duelRoom;
+        const rivalSolved = dr.active ? (dr.role === 'host' ? dr.guestSolved : dr.hostSolved) : [];
+        if (dr.active && dr.lockout && rivalSolved.includes(p.slot)) {
+          showSystemAlert(`Slot ${p.slot} was already locked by your rival!`, 'warn');
+          return;
+        }
+        p.status = 'ac';
+        if (runtime.mashup.mode === 'survival') runtime.mashup.secondsLeft += 600;
+        if (dr.active) syncDuelSolve(p.slot);
+        awardXP(70, `Slot ${p.slot} Cleared!`);
+      } else if (act === 'wa') {
+        p.waCount++;
+        if (runtime.mashup.mode === 'survival') runtime.mashup.secondsLeft = Math.max(0, runtime.mashup.secondsLeft - 180);
+      } else if (act === 'skip') {
+        p.status = 'skipped';
+        if (runtime.mashup.mode === 'survival') runtime.mashup.lives = Math.max(0, runtime.mashup.lives - 1);
+      } else if (act === 'arise') {
+        const pid = `${p.contestId}${p.index}`;
+        if (!userState.shadowArmy.some(s => s.id === pid)) {
+          userState.shadowArmy.unshift({ id: pid, name: p.name, rating: p.rating, grade: p.rating >= 1800 ? 'Commander' : 'Knight', extractedAt: 'Just now' });
+          persistState(true);
+          renderPractice();
+          showSystemAlert(`ARISE! ${p.name} joined your Shadow Army.`, 'levelup');
+        } else showSystemAlert(`${p.name} is already in your Shadow Army.`, 'info');
+      } else if (act === 'hint') {
+        if (p.hintLevel < 2) p.hintLevel++; else openBridgingLadder(p);
+      } else if (act === 'zen') openZenReader(p);
+      renderArena();
+    });
+
+    // Practice tab events
+    document.getElementById('rec-tag-filter').addEventListener('change', renderPractice);
+    document.getElementById('recommended-list').addEventListener('click', (e) => {
+      const h = e.target.closest('[data-rec-hint]');
+      const s = e.target.closest('[data-rec-solve]');
+      if (h) { const p = CURATED_PROBLEMS.find(x => `${x.contestId}${x.index}` === h.dataset.recHint); if (p) openZenReader({ ...p, slot: 'Q' }); }
+      else if (s) {
+        const pid = s.dataset.recSolve;
+        if (!userState.solvedList.includes(pid)) userState.solvedList.push(pid);
+        if (pid === userState.dailyQuest.dailyProblemId) userState.dailyQuest.dailyProblemDone = true;
+        awardXP(80, `Solved ${pid}!`);
+      }
+    });
+    document.getElementById('srs-list').addEventListener('click', (e) => { const b = e.target.closest('[data-srs-explain]'); if (b) openFeynmanModal(Number(b.dataset.srsExplain)); });
+    document.getElementById('nemesis-list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-nemesis-idx]');
+      if (!b) return;
+      const n = userState.nemesis[Number(b.dataset.nemesisIdx)];
+      if (!n || !n.unlocked) { showSystemAlert('Level up your skill vector to unlock this Rematch!', 'info'); return; }
+      const p = CURATED_PROBLEMS.find(x => `${x.contestId}${x.index}` === n.id) || CURATED_PROBLEMS[0];
+      openZenReader({ ...p, slot: '★' });
+    });
+
+    // Drills events
+    document.getElementById('sprint-start-btn').addEventListener('click', () => {
+      if (runtime.sprint.answered) runtime.sprint.idx++;
+      runtime.sprint.answered = false; runtime.sprint.seconds = 60;
+      document.getElementById('sprint-feedback').textContent = '';
+      clearInterval(runtime.sprint.timerId);
+      runtime.sprint.timerId = setInterval(() => {
+        if (runtime.sprint.seconds > 0) { runtime.sprint.seconds--; document.getElementById('sprint-clock').textContent = `${runtime.sprint.seconds}s`; }
+        else { clearInterval(runtime.sprint.timerId); document.getElementById('sprint-feedback').innerHTML = '<span class="text-rose-400">Time up!</span>'; }
+      }, 1000);
+      renderSprint();
+    });
+    document.getElementById('sprint-card').addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-sprint-opt]');
+      if (!opt || runtime.sprint.answered) return;
+      const q = SPRINT_QUESTIONS[runtime.sprint.idx % SPRINT_QUESTIONS.length];
+      runtime.sprint.answered = true; clearInterval(runtime.sprint.timerId);
+      if (Number(opt.dataset.sprintOpt) === q.correct) {
+        runtime.sprint.streak++;
+        userState.dailyQuest.sprintsDone++;
+        document.getElementById('sprint-feedback').innerHTML = `<span class="text-emerald-400">Correct! ${q.why}</span>`;
+        opt.classList.add('border-emerald-400', 'bg-emerald-500/20');
+        awardXP(25, 'Pattern Sprint Cleared!');
+      } else {
+        runtime.sprint.streak = 0;
+        document.getElementById('sprint-streak').textContent = 0;
+        document.getElementById('sprint-feedback').innerHTML = `<span class="text-rose-400">Miss. ${q.why}</span>`;
+        opt.classList.add('border-rose-400', 'bg-rose-500/20');
+      }
+    });
+
+    document.getElementById('hack-submit-btn').addEventListener('click', () => {
+      const h = HACK_CHALLENGES[runtime.hack.idx % HACK_CHALLENGES.length];
+      const res = h.validator(document.getElementById('hack-input').value);
+      const el = document.getElementById('hack-result');
+      el.textContent = res.msg;
+      el.className = `text-xs font-medium ${res.ok ? 'text-emerald-400' : 'text-amber-300'}`;
+      if (res.ok) {
+        runtime.hack.solved = Math.min(HACK_CHALLENGES.length, runtime.hack.solved + 1);
+        userState.dailyQuest.hackDone = true;
+        awardXP(45, 'Successful Counterexample Hack!');
+      }
+    });
+    document.getElementById('hack-next-btn').addEventListener('click', () => { runtime.hack.idx++; document.getElementById('hack-input').value = ''; renderHack(); });
+    document.getElementById('skill-tree-svg').addEventListener('click', (e) => { const g = e.target.closest('[data-tree-node]'); if (g) { runtime.selectedTreeNode = g.dataset.treeNode; renderSkillTree(); } });
+
+    // Analytics & Studio events
+    document.getElementById('refresh-guild-btn').addEventListener('click', () => { fetchGuildLeaderboard(); showSystemAlert('Guild Rankings refreshed!', 'info'); });
+    document.getElementById('roi-target-select').addEventListener('change', renderAnalytics);
+    document.getElementById('roi-hours-slider').addEventListener('input', renderAnalytics);
+    document.getElementById('skip-min-slider').addEventListener('input', renderAnalytics);
+    document.getElementById('copy-svg-btn').addEventListener('click', (e) => copyText(e.currentTarget.dataset.svg || '', 'Copied Hunter SVG Card!'));
+
+    document.getElementById('graph-input').addEventListener('input', () => renderGraph());
+    document.getElementById('graph-directed').addEventListener('change', () => renderGraph());
+    document.getElementById('graph-bfs-btn').addEventListener('click', runBfsTrace);
+    document.getElementById('journal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = document.getElementById('journal-note').value.trim();
+      if (!note) return;
+      userState.journal.unshift({ id: Date.now(), cat: document.getElementById('journal-cat').value, note, date: 'Just now' });
+      document.getElementById('journal-note').value = '';
+      persistState(); renderJournal(); showSystemAlert('Logged to Mistake Journal.', 'success');
+    });
+    document.getElementById('journal-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-journal]');
+      if (!btn) return;
+      userState.journal = userState.journal.filter(j => j.id !== Number(btn.dataset.delJournal));
+      persistState(); renderJournal();
+    });
+    document.getElementById('export-icpc-btn').addEventListener('click', () => {
+      const md = `# ICPC Checklist (${userState.handle})\n\n` + userState.journal.map(j => `- **[${j.cat}]** ${j.note}`).join('\n');
+      copyText(md, 'Copied ICPC Notebook checklist!');
+    });
+
+    // ==================== LIVE 1v1 REALTIME DUEL ROOMS ====================
+    function randomRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let s = 'GATE-';
+      for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+      return s;
+    }
+
+    function renderDuelRoomBanner() {
+      const box = document.getElementById('duel-room-status');
+      const dr = runtime.duelRoom;
+      if (!dr.active) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const myScore = dr.role === 'host' ? dr.hostSolved.length : dr.guestSolved.length;
+      const rivalScore = dr.role === 'host' ? dr.guestSolved.length : dr.hostSolved.length;
+      const rivalName = dr.role === 'host' ? dr.guestHandle : dr.hostHandle;
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <span class="text-[10px] font-mono text-slate-400 block">ROOM CODE (${dr.isOnline ? 'SUPABASE LIVE' : 'LOCAL DEMO'})</span>
+            <span class="font-mono font-extrabold text-cyan-300 text-sm">${dr.code}</span>
+          </div>
+          <button id="duel-copy-code-btn" type="button" class="px-2 py-1 rounded bg-void-950 border border-slate-700 text-[11px] text-cyan-200 hover:border-cyan-400">Copy Code</button>
+          <div class="px-3 py-1 rounded-lg bg-void-950 border border-purple-500/35 font-mono">
+            <span class="text-emerald-300 font-bold">${userState.handle}: ${myScore}</span>
+            <span class="text-slate-500 mx-2">vs</span>
+            <span class="text-purple-300 font-bold">${rivalName}: ${rivalScore}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          ${!dr.isOnline ? `<button id="duel-sim-rival-btn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[11px] font-semibold">Sim Rival AC</button>` : ''}
+          <button id="duel-leave-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-semibold">Leave</button>
+        </div>`;
+
+      document.getElementById('duel-copy-code-btn').addEventListener('click', () => copyText(dr.code, `Copied Duel Room Code: ${dr.code}`));
+      document.getElementById('duel-leave-btn').addEventListener('click', leaveDuelRoom);
+      const simBtn = document.getElementById('duel-sim-rival-btn');
+      if (simBtn) {
+        simBtn.addEventListener('click', () => {
+          const open = runtime.mashup.problems.find(p => p.status !== 'ac' && !dr.guestSolved.includes(p.slot));
+          if (!open) { showSystemAlert('No unclaimed slots left in this duel.', 'info'); return; }
+          dr.guestSolved.push(open.slot);
+          showSystemAlert(`Rival ${dr.guestHandle} cleared Slot ${open.slot}${dr.lockout ? ' (LOCKED!)' : ''}!`, 'warn');
+          renderArena();
+        });
+      }
+    }
+
+    function subscribeDuelChannel(code) {
+      if (!runtime.supabase) return;
+      if (runtime.duelRoom.channel) {
+        try { runtime.supabase.removeChannel(runtime.duelRoom.channel); } catch (_) {}
+      }
+      runtime.duelRoom.channel = runtime.supabase
+        .channel('duel:' + code)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'duel_rooms', filter: `code=eq.${code}` }, (payload) => {
+          const row = payload.new;
+          if (!row) return;
+          const dr = runtime.duelRoom;
+          const prevRival = dr.role === 'host' ? [...dr.guestSolved] : [...dr.hostSolved];
+          dr.hostHandle = row.host_handle || dr.hostHandle;
+          dr.guestHandle = row.guest_handle || 'Waiting...';
+          dr.hostSolved = row.host_solved || [];
+          dr.guestSolved = row.guest_solved || [];
+          const nowRival = dr.role === 'host' ? dr.guestSolved : dr.hostSolved;
+          if (nowRival.length > prevRival.length) {
+            const latest = nowRival[nowRival.length - 1];
+            showSystemAlert(`Rival cleared Slot ${latest}${dr.lockout ? ' (LOCKED!)' : ''}!`, 'warn');
+          }
+          renderArena();
+        })
+        .subscribe();
+    }
+
+    async function createDuelRoom() {
+      const code = randomRoomCode();
+      const lockout = document.getElementById('duel-lockout-toggle').checked;
+      runtime.mashup.mode = 'duel';
+      if (!runtime.mashup.problems.length) generateMashup();
+      const probs = runtime.mashup.problems.map(p => ({ contestId: p.contestId, index: p.index, name: p.name, rating: p.rating, tags: p.tags, dna: p.dna, medianMin: p.medianMin, hints: p.hints, slot: p.slot }));
+
+      let isOnline = false;
+      if (runtime.supabase) {
+        try {
+          const { error } = await runtime.supabase.from('duel_rooms').insert({
+            code,
+            host_handle: userState.handle,
+            guest_handle: 'Waiting...',
+            lockout,
+            problems_json: probs,
+            host_solved: [],
+            guest_solved: [],
+            status: 'active'
+          });
+          if (!error) {
+            isOnline = true;
+            subscribeDuelChannel(code);
+          } else {
+            showSystemAlert(`Supabase Duel Room error: ${error.message}. Running local demo room.`, 'warn');
+          }
+        } catch (_) {}
+      }
+
+      runtime.duelRoom = {
+        active: true,
+        isOnline,
+        code,
+        role: 'host',
+        lockout,
+        hostHandle: userState.handle,
+        guestHandle: isOnline ? 'Waiting for rival...' : 'rival_bot_1650',
+        hostSolved: [],
+        guestSolved: [],
+        channel: runtime.duelRoom.channel
+      };
+      renderArena();
+      showSystemAlert(isOnline ? `Live Duel Room ${code} created! Share code with your rival.` : `Demo Duel Room ${code} created (connect Supabase for live cross-device sync).`, 'success');
+    }
+
+    async function joinDuelRoom() {
+      const code = document.getElementById('duel-code-input').value.trim().toUpperCase();
+      if (!code) { showSystemAlert('Enter a room code (e.g. GATE-7X4K).', 'warn'); return; }
+      if (!runtime.supabase) {
+        showSystemAlert('Connect your Supabase project in Cloud / Hunters first to join a live online room.', 'warn');
+        return;
+      }
+      try {
+        const { data, error } = await runtime.supabase.from('duel_rooms').select('*').eq('code', code).maybeSingle();
+        if (error || !data) { showSystemAlert(`Room "${code}" not found.`, 'error'); return; }
+        await runtime.supabase.from('duel_rooms').update({ guest_handle: userState.handle }).eq('code', code);
+
+        runtime.mashup.mode = 'duel';
+        runtime.mashup.problems = (data.problems_json || []).map((p, idx) => ({
+          ...p,
+          status: (data.guest_solved || []).includes(p.slot) ? 'ac' : 'pending',
+          waCount: 0,
+          hintLevel: 0,
+          ghostMin: Math.max(8, Math.round((p.medianMin || 25) * (0.75 + idx * 0.08)))
+        }));
+        runtime.duelRoom = {
+          active: true,
+          isOnline: true,
+          code,
+          role: 'guest',
+          lockout: Boolean(data.lockout),
+          hostHandle: data.host_handle,
+          guestHandle: userState.handle,
+          hostSolved: data.host_solved || [],
+          guestSolved: data.guest_solved || [],
+          channel: null
+        };
+        subscribeDuelChannel(code);
+        renderArena();
+        showSystemAlert(`Joined Live Duel Room ${code} vs ${data.host_handle}!`, 'levelup');
+      } catch (e) {
+        showSystemAlert(`Failed to join room: ${e.message}`, 'error');
+      }
+    }
+
+    async function syncDuelSolve(slot) {
+      const dr = runtime.duelRoom;
+      if (!dr.active) return;
+      const myArr = dr.role === 'host' ? dr.hostSolved : dr.guestSolved;
+      if (!myArr.includes(slot)) myArr.push(slot);
+      if (dr.isOnline && runtime.supabase) {
+        const patch = dr.role === 'host' ? { host_solved: myArr } : { guest_solved: myArr };
+        try { await runtime.supabase.from('duel_rooms').update(patch).eq('code', dr.code); } catch (_) {}
+      }
+      renderDuelRoomBanner();
+    }
+
+    function leaveDuelRoom() {
+      if (runtime.supabase && runtime.duelRoom.channel) {
+        try { runtime.supabase.removeChannel(runtime.duelRoom.channel); } catch (_) {}
+      }
+      runtime.duelRoom = { active: false, isOnline: false, code: '', role: 'host', lockout: true, hostHandle: '', guestHandle: 'Waiting...', hostSolved: [], guestSolved: [], channel: null };
+      renderArena();
+      showSystemAlert('Left 1v1 Duel Room.', 'info');
+    }
+
+    document.getElementById('duel-create-btn').addEventListener('click', createDuelRoom);
+    document.getElementById('duel-join-btn').addEventListener('click', joinDuelRoom);
+
+    // ==================== BOOTSTRAP ====================
+    loadAllLocalState();
+    generateMashup();
+    fetchGuildLeaderboard();
+    renderAll();
+    initSupabaseClient();
+  </script>
+</body>
+</html>
