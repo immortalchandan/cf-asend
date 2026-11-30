@@ -1,0 +1,9 @@
+{
+  "name": "CF Ascend: The System",
+  "short_name": "CF Ascend",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef3ff",
+  "theme_color": "#007AFF",
+  "description": "Adaptive Codeforces training, live 1v1 duels, and skill diagnostics."
+}

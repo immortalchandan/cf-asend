@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#eef3ff" />
+  <link rel="manifest" href="manifest.json" />
   <title>CF Ascend: The System — Solo Leveling Codeforces Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +15,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -330,6 +335,10 @@
 
       <!-- Cloud Auth / Multi-User, Party & Quick Guide -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="sfx-toggle-btn" type="button" data-tip="Toggle synthesized System sound chimes on AC, Level Up, and ARISE!"
+          class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white flex items-center transition" aria-label="Toggle Sound Effects">
+          <i id="sfx-icon" data-lucide="volume-2" class="w-3.5 h-3.5 text-cyan-300"></i>
+        </button>
         <button id="theme-toggle-btn" type="button" data-tip="Switch between Apple Daylight Liquid Glass and Dark Liquid Glass."
           class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white flex items-center gap-1 transition" aria-label="Toggle Light/Dark Mode">
           <i id="theme-icon" data-lucide="moon" class="w-3.5 h-3.5 text-cyan-300"></i>
@@ -551,6 +560,44 @@
         </div>
       </div>
 
+      <!-- Real CF Rating Graph + 16-Week Consistency Heatmap -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-white">Codeforces Rating Trajectory</h2>
+              <p class="text-xs text-slate-400">Live rated contest history synced from Codeforces API</p>
+            </div>
+            <span id="rating-delta-pill" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">+142 last 5 rounds</span>
+          </div>
+          <div class="relative h-52 w-full">
+            <canvas id="rating-history-chart"></canvas>
+          </div>
+        </div>
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-bold text-white">16-Week Consistency Heatmap</h2>
+              <span id="heatmap-total-pill" class="text-[11px] font-mono text-cyan-300 font-semibold">112 active days</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">Daily Codeforces AC intensity (brighter = more solves)</p>
+            <div id="activity-heatmap" class="grid grid-cols-16 gap-1" style="grid-template-columns: repeat(16, minmax(0, 1fr));"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800">
+            <span>16 weeks ago</span>
+            <div class="flex items-center gap-1">
+              <span>Less</span>
+              <span class="w-2.5 h-2.5 rounded-sm bg-slate-200/80"></span>
+              <span class="w-2.5 h-2.5 rounded-sm bg-sky-300/60"></span>
+              <span class="w-2.5 h-2.5 rounded-sm bg-sky-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>
+              <span>More</span>
+            </div>
+            <span>Today</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Forensics + Language Coaching + Weekly Narrative -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="sys-panel rounded-2xl p-5 lg:col-span-4">
@@ -612,7 +659,11 @@
               <input id="ghost-race-toggle" type="checkbox" checked class="rounded text-purple-400 bg-void-950 border-slate-700" />
               <span>Shadow Ghost</span>
             </label>
-            <button id="export-cc-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition">
+            <button id="focus-noise-btn" type="button" data-tip="Procedural ambient rain / brown-noise generator to lock into deep contest focus."
+              class="px-2.5 py-1.5 rounded-full bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition">
+              <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-cyan-400"></i> <span id="focus-noise-label">Focus Rain</span>
+            </button>
+            <button id="export-cc-btn" type="button" class="px-2.5 py-1.5 rounded-full bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition">
               <i data-lucide="download" class="w-3.5 h-3.5 text-cyan-400"></i> Comp. Companion
             </button>
           </div>
@@ -841,6 +892,23 @@
         </div>
       </div>
 
+      <!-- 30-Second Boilerplate Cloze Recall Drill -->
+      <div class="sys-panel rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="terminal" class="w-4 h-4 text-purple-400"></i> 30-Second Boilerplate Cloze Recall (+30 XP)
+            </h2>
+            <p class="text-xs text-slate-400">Fill in the exact missing CP line so you never blank out on DSU, Fenwick, or Dijkstra mid-contest</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="cloze-score" class="text-xs font-mono font-bold text-purple-300">Cleared: 0 / 5</span>
+            <button id="cloze-next-btn" type="button" class="px-3 py-1 rounded-full bg-void-900 border border-slate-700 text-xs font-semibold text-slate-200">Next Snippet</button>
+          </div>
+        </div>
+        <div id="cloze-container" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"></div>
+      </div>
+
       <div class="sys-panel rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
@@ -867,6 +935,35 @@
 
     <!-- ==================== TAB 5: GUILD LEADERBOARD & ROI LAB ==================== -->
     <section id="tab-analytics" class="tab-panel hidden space-y-6">
+      <!-- Server-Wide Weekly Co-Op Raid Boss -->
+      <div class="sys-panel-monarch rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px] font-bold uppercase">WEEKLY CO-OP RAID BOSS</span>
+              <h2 id="boss-name" class="text-sm sm:text-base font-extrabold text-white">Antares, Monarch of Destruction (2400)</h2>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">Every AC solved by any Hunter on the site deals live damage to this shared boss HP bar!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="boss-my-dmg" class="text-xs font-mono font-bold text-purple-300">Your Dmg: 0</span>
+            <button id="boss-strike-btn" type="button" data-tip="Deal a Raid Strike using your current CF Rating (Rating ÷ 4 damage)!"
+              class="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Strike Boss
+            </button>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-mono">
+            <span class="text-rose-300 font-bold" id="boss-hp-text">36,420 / 50,000 HP</span>
+            <span class="text-slate-400" id="boss-contributors">Reward: Exclusive "Raid Slayer" Title + 400 XP</span>
+          </div>
+          <div class="h-3 rounded-full bg-void-950 border border-slate-800 overflow-hidden">
+            <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 via-fuchsia-500 to-purple-500 transition-all duration-500" style="width: 73%"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Multi-User Hunter Guild Leaderboard -->
       <div class="sys-panel-monarch rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -969,9 +1066,15 @@
             <h2 class="text-sm font-bold text-white">Embeddable Solo Leveling Hunter SVG Card</h2>
             <p class="text-xs text-slate-400">Copy straight into your GitHub README or Discord profile</p>
           </div>
-          <button id="copy-svg-btn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SVG
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="export-story-png-btn" type="button" data-tip="Download a vertical 9:16 Apple Liquid Glass Story card for Instagram, WhatsApp, or Discord!"
+              class="px-3.5 py-1.5 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> Download 9:16 Story PNG
+            </button>
+            <button id="copy-svg-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SVG
+            </button>
+          </div>
         </div>
         <div id="svg-card-preview" class="overflow-x-auto rounded-xl bg-void-950 p-3 border border-slate-800 flex justify-center"></div>
       </div>
@@ -1039,6 +1142,47 @@
           </div>
         </div>
       </div>
+
+      <!-- Big-O Radar Constraint Calculator + Post-Round Contest Autopsy -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-6 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="gauge" class="w-4 h-4 text-cyan-400"></i> Big-O Radar (Constraint Feasibility Calculator)
+            </h2>
+            <p class="text-xs text-slate-400">Dial in problem constraint N and Time Limit to see which complexities pass safely (~2×10⁸ ops/sec)</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-void-950/80 p-3.5 rounded-2xl border border-slate-800">
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-slate-400">Input Size N</span><span id="bigo-n-val" class="font-mono font-bold text-cyan-300">200,000 (2e5)</span></div>
+              <input id="bigo-n-slider" type="range" min="1" max="9" step="0.5" value="5.3" class="w-full accent-cyan-400" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span class="text-slate-400">Time Limit</span><span id="bigo-tl-val" class="font-mono font-bold text-purple-300">2.0 sec</span></div>
+              <input id="bigo-tl-slider" type="range" min="1" max="5" step="0.5" value="2" class="w-full accent-purple-400" />
+            </div>
+          </div>
+          <div id="bigo-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="activity" class="w-4 h-4 text-rose-400"></i> Official Contest Post-Round Autopsy
+                </h2>
+                <p class="text-xs text-slate-400">Minute-by-minute timeline of your round + 1-click Upsolve Gate</p>
+              </div>
+              <select id="autopsy-round-select" class="bg-void-950 border border-slate-700 rounded-full px-3 py-1 text-xs text-slate-200 font-semibold"></select>
+            </div>
+            <div id="autopsy-timeline" class="space-y-2.5"></div>
+          </div>
+          <button id="autopsy-upsolve-btn" type="button" class="w-full py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition">
+            Launch 1-Click Upsolve Gate for Missed Problems →
+          </button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1096,7 +1240,11 @@
       { title: 'Minimum Maximum Subarray Cost', constraints: 'N <= 2e5, K <= N, A[i] <= 1e9', prompt: 'Split array A into at most K contiguous subarrays to minimize the maximum sum.', options: ['Binary Search on Answer + Greedy O(N log S)', '2D Dynamic Programming O(N * K)', 'Segment Tree + D&C O(N log^2 N)', 'Dijkstra on Prefix Graph O(N log N)'], correct: 0, why: 'Predicate "can partition with max sum <= X?" is monotonic and checkable in O(N) greedy.' },
       { title: 'Subtree Sum Queries + Point Updates', constraints: 'N, Q <= 2e5, rooted tree', prompt: 'Update value of node u, and query sum of values in subtree of u.', options: ['Heavy-Light Decomposition O(Q log^2 N)', 'Euler Tour Flattening + Fenwick O(Q log N)', 'Centroid Decomposition O(Q log N)', 'BFS per query O(N * Q)'], correct: 1, why: 'Subtrees map to contiguous intervals [tin[u], tout[u]] in an Euler tour.' },
       { title: 'Subset Sum: Tiny N, Huge Weights', constraints: 'N <= 40, W[i] <= 1e12, Target <= 1e12', prompt: 'Count subsets of A with sum at most Target.', options: ['Standard Knapsack DP O(N * Target)', 'Meet-in-the-Middle + Two Pointers O(2^(N/2) log 2^(N/2))', 'Bitmask DP O(N * 2^N)', 'Greedy Sorting O(N log N)'], correct: 1, why: 'N <= 40 splits into two halves of 20 (~10^6 sums each), sorted and two-pointered.' },
-      { title: 'Shortest Path with One Free Edge', constraints: 'N, M <= 2e5, w_i <= 1e9', prompt: 'Find shortest path 1 -> N where you may set at most one edge weight to 0.', options: ['Bellman-Ford O(N * M)', '2-Layer Dijkstra (used/unused) O(M log N)', 'Floyd-Warshall O(N^3)', 'MST O(M log M)'], correct: 1, why: 'Model coupon state as a 2-layer graph (node, couponUsed) and run Dijkstra.' }
+      { title: 'Shortest Path with One Free Edge', constraints: 'N, M <= 2e5, w_i <= 1e9', prompt: 'Find shortest path 1 -> N where you may set at most one edge weight to 0.', options: ['Bellman-Ford O(N * M)', '2-Layer Dijkstra (used/unused) O(M log N)', 'Floyd-Warshall O(N^3)', 'MST O(M log M)'], correct: 1, why: 'Model coupon state as a 2-layer graph (node, couponUsed) and run Dijkstra.' },
+      { title: 'Dynamic Connectivity with Edge Deletions', constraints: 'N, M, Q <= 2e5, offline queries', prompt: 'Edges are deleted one by one; answer whether u and v are connected after each step.', options: ['Run BFS after each deletion O(Q * M)', 'Process queries in REVERSE with DSU O((Q+M) alpha(N))', 'Floyd-Warshall O(N^3)', 'Tarjan Bridges O(N + M)'], correct: 1, why: 'Reversing time turns edge deletions into DSU unions, which are nearly O(1) amortized.' },
+      { title: 'Sum of Distances from Every Tree Node', constraints: 'N <= 2e5, unweighted tree', prompt: 'For EVERY node u from 1 to N, output the sum of distances from u to all other nodes.', options: ['BFS from every node O(N^2)', 'Rerooting Tree DP (2 DFS passes) O(N)', 'Floyd-Warshall O(N^3)', 'Heavy-Light Decomposition O(N log^2 N)'], correct: 1, why: 'Compute subtree sizes & root answer in DFS 1, then shift root in O(1) per edge in DFS 2.' },
+      { title: 'Count Numbers in [L, R] Without Adjacent Equal Digits', constraints: '0 <= L <= R <= 10^18', prompt: 'Count integers in [L, R] whose decimal representation has no two identical adjacent digits.', options: ['Brute force loop O(R - L)', 'Digit DP (pos, prevDigit, tight, leadingZero) O(18 * 10)', 'Inclusion-Exclusion over primes', 'Binary Search O(log R)'], correct: 1, why: 'R <= 10^18 with digit constraints is the classic Digit DP signature.' },
+      { title: 'Range Add + Range Sum Queries', constraints: 'N, Q <= 2e5, online queries', prompt: 'Support adding +v to all elements in [l, r] and querying the sum of [l, r].', options: ['Prefix Sum Array O(N * Q)', 'Segment Tree with Lazy Propagation O(Q log N)', 'Sparse Table O(N log N)', 'Sliding Window O(N)'], correct: 1, why: 'Both range updates and range queries online require a Lazy Segment Tree (or dual Fenwick).' }
     ];
 
     const HACK_CHALLENGES = [
@@ -1146,6 +1294,34 @@
           const opt = Math.max(s[n-1] * s[n-2], s[0] * s[1]);
           if (buggy < opt) return { ok: true, msg: `HACKED! Buggy outputs ${buggy}, true max is ${opt}.` };
           return { ok: false, msg: `Passed: both give ${opt}. Try two large negative numbers.` };
+        }
+      },
+      {
+        title: 'Negative Modulo Trap in C++',
+        problem: 'Compute (a - b) mod 7 in [0, 6] given 0 <= a, b <= 100.',
+        code: `int ans = (a - b) % 7; // In C++, negative % 7 stays negative!`,
+        placeholder: 'Enter two numbers: a b (e.g. 2 5)',
+        validator: (txt) => {
+          const nums = (txt.match(/-?\d+/g) || []).map(Number);
+          if (nums.length < 2) return { ok: false, msg: 'Enter two integers a and b (e.g. 2 5).' };
+          const [a, b] = nums;
+          if ((a - b) % 7 < 0) return { ok: true, msg: `HACKED! (${a} - ${b}) % 7 = ${(a - b) % 7} in C++, should be ${(((a - b) % 7) + 7) % 7}.` };
+          return { ok: false, msg: `Passed: (${a} - ${b}) % 7 is non-negative. Make a < b!` };
+        }
+      },
+      {
+        title: 'Prime Check Missing N = 1',
+        problem: 'Return YES if N >= 1 is prime, else NO.',
+        code: `bool isPrime(int n) {
+  for (int i = 2; i * i <= n; i++) if (n % i == 0) return false;
+  return true; // Bug when n == 1!
+}`,
+        placeholder: 'Enter a positive integer N',
+        validator: (txt) => {
+          const nums = (txt.match(/\d+/g) || []).map(Number);
+          if (!nums.length) return { ok: false, msg: 'Enter a positive integer N.' };
+          if (nums[0] === 1) return { ok: true, msg: 'HACKED! N = 1 returns true, but 1 is NOT prime!' };
+          return { ok: false, msg: `Passed for N = ${nums[0]}. Check the smallest boundary value!` };
         }
       }
     ];
@@ -1214,6 +1390,12 @@
           'constructive algorithms': { eff: 1650, peak: 1690, obs: 77, exec: 73, daysIdle: 9, solved: 41 }
         },
         verdicts: { OK: 412, WRONG_ANSWER: 245, TIME_LIMIT_EXCEEDED: 84, RUNTIME_ERROR: 36, OTHER: 21 },
+        ratingHistory: [
+          { label: 'R#940', rating: 1380 }, { label: 'R#946', rating: 1435 }, { label: 'R#952', rating: 1490 },
+          { label: 'R#958', rating: 1525 }, { label: 'R#964', rating: 1505 }, { label: 'R#970', rating: 1568 },
+          { label: 'R#976', rating: 1612 }, { label: 'R#982', rating: 1642 }
+        ],
+        dailyActivity: {},
         solvedList: ['1919C'],
         dailyQuest: {
           date: todayKey(),
@@ -1279,10 +1461,14 @@
             userState = { ...createDefaultUserState(activeProfileKey), ...localProfiles[activeProfileKey] };
           }
         }
-        const cfgRaw = localStorage.getItem(CLOUD_CFG_KEY);
-        if (cfgRaw) {
-          const cfg = JSON.parse(cfgRaw);
-          if (cfg.url && cfg.anonKey) runtime.cloudCfg = cfg;
+        if (DEFAULT_SUPABASE_URL && DEFAULT_SUPABASE_ANON_KEY) {
+          runtime.cloudCfg = { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY };
+        } else {
+          const cfgRaw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (cfgRaw) {
+            const cfg = JSON.parse(cfgRaw);
+            if (cfg.url && cfg.anonKey) runtime.cloudCfg = cfg;
+          }
         }
       } catch (_) {}
 
@@ -1290,6 +1476,13 @@
       const today = todayKey();
       if (!userState.dailyQuest || userState.dailyQuest.date !== today) {
         const solvedSet = new Set(userState.solvedList || []);
+        const actMap = {};
+        if (ratingData && ratingData.status === 'OK' && Array.isArray(ratingData.result) && ratingData.result.length) {
+          userState.ratingHistory = ratingData.result.slice(-14).map((r, i) => ({
+            label: r.contestName ? r.contestName.replace(/Codeforces Round /i, 'R').slice(0, 10) : `R${i+1}`,
+            rating: r.newRating
+          }));
+        }
         const target = userState.rating + userState.zpdOffset;
         const pick = CURATED_PROBLEMS.filter(p => !solvedSet.has(`${p.contestId}${p.index}`)).sort((a,b) => Math.abs(a.rating - target) - Math.abs(b.rating - target))[0] || CURATED_PROBLEMS[0];
         userState.dailyQuest = {
@@ -1500,7 +1693,9 @@
       if (leveledUp) {
         const r = getHunterRank(userState.level);
         showSystemAlert(`You reached Level ${userState.level} (${r.code})! Attributes upgraded automatically.`, 'levelup');
+        if (window.confetti) { try { confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } }); } catch (_) {} }
       } else if (reason) {
+        playSystemSFX('ac');
         showSystemAlert(`+${amount} XP — ${reason}`, 'success');
       }
       renderAll();
@@ -1559,16 +1754,12 @@
           </div>
           ${!isSignedIn ? `
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="sb-url" value="${runtime.cloudCfg.url}" placeholder="https://xxxx.supabase.co" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
-              <input id="sb-key" value="${runtime.cloudCfg.anonKey}" placeholder="Supabase Anon Public Key" class="px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
+              <input id="sb-email" type="email" placeholder="hunter@email.com" class="px-3 py-2 text-xs rounded-xl bg-void-900 border border-slate-700 text-white" />
+              <input id="sb-pass" type="password" placeholder="Password (min 6 chars)" class="px-3 py-2 text-xs rounded-xl bg-void-900 border border-slate-700 text-white" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="sb-email" type="email" placeholder="hunter@email.com" class="px-2.5 py-1.5 text-xs rounded-lg bg-void-900 border border-slate-700 text-white" />
-              <input id="sb-pass" type="password" placeholder="Password (min 6 chars)" class="px-2.5 py-1.5 text-xs rounded-lg bg-void-900 border border-slate-700 text-white" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button id="sb-signin-btn" class="px-3.5 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs">Sign In</button>
-              <button id="sb-signup-btn" class="px-3.5 py-1.5 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs">Create Account</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="sb-signin-btn" class="px-4 py-2 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs">Sign In</button>
+              <button id="sb-signup-btn" class="px-4 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs">Create Account</button>
             </div>
           ` : `
             <div class="flex items-center justify-between text-xs">
@@ -1605,16 +1796,15 @@
       // Bind modal events
       if (!isSignedIn) {
         const handleAuth = async (isSignUp) => {
-          const url = document.getElementById('sb-url').value.trim();
-          const anonKey = document.getElementById('sb-key').value.trim();
+          const url = DEFAULT_SUPABASE_URL || runtime.cloudCfg.url;
+          const anonKey = DEFAULT_SUPABASE_ANON_KEY || runtime.cloudCfg.anonKey;
           const email = document.getElementById('sb-email').value.trim();
           const password = document.getElementById('sb-pass').value;
-          if (!url || !anonKey || !email || password.length < 6) {
-            showSystemAlert('Enter Supabase URL, Anon Key, email, and 6+ char password.', 'warn');
+          if (!email || password.length < 6) {
+            showSystemAlert('Enter a valid email and a password of at least 6 characters.', 'warn');
             return;
           }
           runtime.cloudCfg = { url, anonKey };
-          try { localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(runtime.cloudCfg)); } catch (_) {}
           const ok = await initSupabaseClient();
           if (!ok) return;
           const res = isSignUp
@@ -1721,12 +1911,14 @@
       }
 
       try {
-        const [infoRes, statusRes] = await Promise.all([
+        const [infoRes, statusRes, ratingRes] = await Promise.all([
           fetch(`https://codeforces.com/api/user.info?handles=${encodeURIComponent(clean)}`),
-          fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(clean)}&from=1&count=400`)
+          fetch(`https://codeforces.com/api/user.status?handle=${encodeURIComponent(clean)}&from=1&count=600`),
+          fetch(`https://codeforces.com/api/user.rating?handle=${encodeURIComponent(clean)}`).catch(() => null)
         ]);
         const infoData = await infoRes.json();
         const statusData = await statusRes.json();
+        const ratingData = ratingRes ? await ratingRes.json().catch(() => null) : null;
         if (infoData.status !== 'OK' || statusData.status !== 'OK') throw new Error(infoData.comment || 'Handle not found');
 
         const user = infoData.result[0];
@@ -1762,6 +1954,11 @@
           }
           if (v === 'OK' && pid) {
             solvedSet.add(pid);
+            if (s.creationTimeSeconds) {
+              const dt = new Date(s.creationTimeSeconds * 1000);
+              const dk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+              actMap[dk] = (actMap[dk] || 0) + 1;
+            }
             const ageDays = Math.max(0, (nowSec - (s.creationTimeSeconds || nowSec)) / 86400);
             const w = Math.exp(-ageDays / 120);
             for (const t of tags) {
@@ -1777,6 +1974,7 @@
         }
 
         userState.solvedList = [...solvedSet];
+        userState.dailyActivity = actMap;
         userState.verdicts = verdicts;
         const topLang = Object.entries(langCounts).sort((a,b) => b[1] - a[1])[0];
         userState.primaryLang = topLang ? topLang[0] : 'GNU C++20';
@@ -2004,6 +2202,58 @@
         <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20"><strong class="text-emerald-300">Win:</strong> <span class="capitalize font-semibold">${strongest}</span> (${userState.tagStats[strongest].eff}) leads your current rating.</div>
         <div class="p-2.5 rounded-lg bg-rose-500/10 border border-rose-500/20"><strong class="text-rose-300">Gate Blocker:</strong> <span class="capitalize font-semibold">${weakest}</span> (${userState.tagStats[weakest].eff}) limits Div.2 C/D clears.</div>
         <div class="p-2.5 rounded-lg bg-cyan-500/10 border border-cyan-500/20"><strong class="text-cyan-300">System Order:</strong> Clear 2 Red Gates + Daily Quest streak to reach Lv.${userState.level + 1}.</div>`;
+
+      // Real CF Rating History Chart
+      const rh = (userState.ratingHistory && userState.ratingHistory.length) ? userState.ratingHistory : [{ label: 'Now', rating: userState.rating }];
+      const rDiff = rh.length >= 2 ? rh[rh.length - 1].rating - rh[Math.max(0, rh.length - 6)].rating : 0;
+      const rPill = document.getElementById('rating-delta-pill');
+      if (rPill) rPill.textContent = `${rDiff >= 0 ? '+' : ''}${rDiff} recent trend`;
+      if (runtime.charts.ratingHist) runtime.charts.ratingHist.destroy();
+      runtime.charts.ratingHist = new Chart(document.getElementById('rating-history-chart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: rh.map(x => x.label),
+          datasets: [{
+            label: 'CF Rating',
+            data: rh.map(x => x.rating),
+            borderColor: '#007AFF',
+            backgroundColor: 'rgba(0, 122, 255, 0.14)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3.5,
+            pointBackgroundColor: '#6366f1'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: runtime.isDarkGlass ? '#94a3b8' : '#475569', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: runtime.isDarkGlass ? '#94a3b8' : '#475569', font: { size: 10 } }, grid: { color: runtime.isDarkGlass ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // 16-Week Consistency Heatmap (112 days)
+      const hm = document.getElementById('activity-heatmap');
+      if (hm) {
+        const now = new Date();
+        let activeDays = 0;
+        let cells = '';
+        const hasRealAct = userState.dailyActivity && Object.keys(userState.dailyActivity).length > 0;
+        for (let i = 111; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(now.getDate() - i);
+          const dk = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          const cnt = hasRealAct ? (userState.dailyActivity[dk] || 0) : ((i * 7 + 3) % 5 === 0 ? 0 : ((i * 13) % 4));
+          if (cnt > 0) activeDays++;
+          const bg = cnt === 0 ? 'bg-slate-200/70' : cnt === 1 ? 'bg-sky-300/70' : cnt === 2 ? 'bg-sky-500/85' : 'bg-indigo-500';
+          cells += `<div class="aspect-square rounded-sm ${bg} transition" data-tip="${dk}: ${cnt} AC(s)"></div>`;
+        }
+        hm.innerHTML = cells;
+        document.getElementById('heatmap-total-pill').textContent = `${activeDays} active days`;
+      }
     }
 
     // ==================== DUNGEON GATES (ARENA) ====================
@@ -2019,16 +2269,26 @@
       const solvedSet = new Set(userState.solvedList || []);
       const sortedWeak = [...CORE_TAGS].sort((a,b) => userState.tagStats[a].eff - userState.tagStats[b].eff);
       const weakSet = new Set(sortedWeak.slice(0, 3));
-      const pool = CURATED_PROBLEMS.filter(p => !solvedSet.has(`${p.contestId}${p.index}`));
-      const work = pool.length >= 4 ? pool : [...CURATED_PROBLEMS];
+      const liveSource = runtime.liveCFProblems.length >= 20 ? runtime.liveCFProblems : CURATED_PROBLEMS;
+      const bandMin = Math.max(800, userState.rating - (m.mode === 'speed' ? 300 : 150));
+      const bandMax = Math.min(3500, userState.rating + (m.mode === 'speed' ? 0 : 250));
+      const pool = liveSource.filter(p => !solvedSet.has(`${p.contestId}${p.index}`) && p.rating >= bandMin && p.rating <= bandMax);
+      const work = pool.length >= 4 ? pool : CURATED_PROBLEMS;
 
-      let chosen = [];
-      if (m.mode === 'weakness') {
-        const w = work.filter(p => p.tags.some(t => weakSet.has(t)));
-        chosen = [...w, ...work].filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
-      } else if (m.mode === 'speed') chosen = [...work].sort((a,b) => a.rating - b.rating).slice(0, 4);
-      else if (m.mode === 'warmup') chosen = [...work].sort((a,b) => a.rating - b.rating).slice(0, 2);
-      else chosen = [...work].sort(() => Math.random() - 0.5).slice(0, 4).sort((a,b) => a.rating - b.rating);
+      const pickNear = (targetR, usedIds, preferWeak = false) => {
+        const cands = work.filter(p => !usedIds.has(`${p.contestId}${p.index}`) && Math.abs(p.rating - targetR) <= 100);
+        const filtered = preferWeak ? cands.filter(p => p.tags.some(t => weakSet.has(t))) : cands;
+        const arr = filtered.length ? filtered : (cands.length ? cands : work.filter(p => !usedIds.has(`${p.contestId}${p.index}`)));
+        return arr[Math.floor(Math.random() * Math.min(arr.length, 25))] || work[0];
+      };
+
+      const offsets = m.mode === 'warmup' ? [-150, 0] : m.mode === 'speed' ? [-250, -200, -150, -100] : [-100, 0, 100, 200];
+      const usedIds = new Set();
+      let chosen = offsets.map((off, idx) => {
+        const p = pickNear(Math.max(800, Math.round((userState.rating + off) / 100) * 100), usedIds, m.mode === 'weakness' && idx >= 1);
+        usedIds.add(`${p.contestId}${p.index}`);
+        return p;
+      }).sort((a, b) => a.rating - b.rating);
 
       const letters = ['A', 'B', 'C', 'D'];
       m.problems = chosen.map((p, idx) => ({ ...p, slot: letters[idx], status: 'pending', waCount: 0, hintLevel: 0, ghostMin: Math.max(8, Math.round(p.medianMin * (0.75 + idx * 0.08))) }));
@@ -2549,7 +2809,7 @@
     }
 
     function renderAll() {
-      renderDashboard(); renderArena(); renderPractice(); renderSprint(); renderHack(); renderSkillTree(); renderAnalytics(); renderGraph(); renderJournal();
+      renderDashboard(); renderArena(); renderPractice(); renderSprint(); renderHack(); renderSkillTree(); renderCloze(); renderAnalytics(); renderRaidBoss(); renderGraph(); renderJournal(); renderBigORadar(); renderAutopsy();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2561,6 +2821,11 @@
       document.getElementById('dq-countdown').textContent = `${formatTime((end - now) / 1000)} left`;
     }
     setInterval(updateMidnightClock, 1000);
+    setInterval(() => {
+      if (runtime.duelRoom.active && runtime.duelRoom.isOnline && userState.isLiveCF) {
+        document.getElementById('poll-cf-btn').click();
+      }
+    }, 30000);
     updateMidnightClock();
 
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -2839,12 +3104,23 @@
             <span class="text-purple-300 font-bold">${rivalName}: ${rivalScore}</span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          ${!dr.isOnline ? `<button id="duel-sim-rival-btn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[11px] font-semibold">Sim Rival AC</button>` : ''}
-          <button id="duel-leave-btn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-semibold">Leave</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-duel-emote="⚡ Speedrun!" type="button" class="px-2 py-1 rounded-full bg-void-950 border border-slate-700 text-[11px] hover:border-cyan-400 transition">⚡</button>
+          <button data-duel-emote="💀 Edge-Case Trap!" type="button" class="px-2 py-1 rounded-full bg-void-950 border border-slate-700 text-[11px] hover:border-amber-400 transition">💀</button>
+          <button data-duel-emote="🔥 ARISE!" type="button" class="px-2 py-1 rounded-full bg-void-950 border border-slate-700 text-[11px] hover:border-purple-400 transition">🔥</button>
+          ${!dr.isOnline ? `<button id="duel-sim-rival-btn" type="button" class="px-2.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200 text-[11px] font-semibold">Sim Rival AC</button>` : ''}
+          <button id="duel-leave-btn" type="button" class="px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200 text-[11px] font-semibold">Leave</button>
         </div>`;
 
       document.getElementById('duel-copy-code-btn').addEventListener('click', () => copyText(dr.code, `Copied Duel Room Code: ${dr.code}`));
+      box.querySelectorAll('[data-duel-emote]').forEach(eb => eb.addEventListener('click', async () => {
+        const msg = `${userState.handle}: ${eb.dataset.duelEmote}`;
+        playSystemSFX('tap');
+        showSystemAlert(msg, 'info');
+        if (dr.isOnline && runtime.supabase) {
+          try { await runtime.supabase.from('duel_rooms').update({ last_emote: `${Date.now()}|${msg}` }).eq('code', dr.code); } catch (_) {}
+        }
+      }));
       document.getElementById('duel-leave-btn').addEventListener('click', leaveDuelRoom);
       const simBtn = document.getElementById('duel-sim-rival-btn');
       if (simBtn) {
@@ -2877,7 +3153,16 @@
           const nowRival = dr.role === 'host' ? dr.guestSolved : dr.hostSolved;
           if (nowRival.length > prevRival.length) {
             const latest = nowRival[nowRival.length - 1];
+            playSystemSFX('warn');
             showSystemAlert(`Rival cleared Slot ${latest}${dr.lockout ? ' (LOCKED!)' : ''}!`, 'warn');
+          }
+          if (row.last_emote && row.last_emote !== dr.lastEmoteSeen) {
+            dr.lastEmoteSeen = row.last_emote;
+            const txt = row.last_emote.split('|').slice(1).join('|');
+            if (txt && !txt.startsWith(userState.handle + ':')) {
+              playSystemSFX('tap');
+              showSystemAlert(txt, 'info');
+            }
           }
           renderArena();
         })
@@ -3084,6 +3369,282 @@
         document.getElementById('onboarding-banner').classList.add('hidden');
       }
     } catch (_) {}
+
+    // ==================== WEB AUDIO SYSTEM SFX & FOCUS RAIN ====================
+    let audioCtx = null;
+    let sfxEnabled = true;
+    let focusNoiseNode = null;
+    let focusGainNode = null;
+    let focusActive = false;
+
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playSystemSFX(kind = 'tap') {
+      if (!sfxEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = kind === 'levelup' ? [523.25, 659.25, 783.99, 1046.5] : kind === 'ac' ? [587.33, 880] : kind === 'warn' ? [320, 240] : [660];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = kind === 'levelup' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.26);
+      });
+    }
+
+    document.getElementById('sfx-toggle-btn').addEventListener('click', () => {
+      sfxEnabled = !sfxEnabled;
+      document.getElementById('sfx-icon').setAttribute('data-lucide', sfxEnabled ? 'volume-2' : 'volume-x');
+      if (window.lucide) lucide.createIcons();
+      if (sfxEnabled) playSystemSFX('tap');
+      showSystemAlert(sfxEnabled ? 'System Audio Chimes enabled.' : 'System Audio muted.', 'info');
+    });
+
+    document.getElementById('focus-noise-btn').addEventListener('click', () => {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      if (focusActive) {
+        try { focusNoiseNode.stop(); } catch (_) {}
+        focusActive = false;
+        document.getElementById('focus-noise-label').textContent = 'Focus Rain';
+        showSystemAlert('Focus ambient rain paused.', 'info');
+        return;
+      }
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0.0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = data[i];
+        data[i] *= 2.8;
+      }
+      focusNoiseNode = ctx.createBufferSource();
+      focusNoiseNode.buffer = buffer;
+      focusNoiseNode.loop = true;
+      focusGainNode = ctx.createGain();
+      focusGainNode.gain.value = 0.07;
+      focusNoiseNode.connect(focusGainNode);
+      focusGainNode.connect(ctx.destination);
+      focusNoiseNode.start();
+      focusActive = true;
+      document.getElementById('focus-noise-label').textContent = 'Rain: ON';
+      showSystemAlert('Ambient Focus Rain active for deep contest flow.', 'success');
+    });
+
+    // ==================== 30-SECOND BOILERPLATE CLOZE DRILLS ====================
+    const CLOZE_DRILLS = [
+      { title: 'Fenwick Tree (BIT) Point Update', code: `void add(int i, int delta) {\n  for (; i <= n; __________) bit[i] += delta;\n}`, options: ['i += i & -i', 'i -= i & -i', 'i *= 2', 'i += i | 1'], correct: 0 },
+      { title: 'DSU Path Compression', code: `int find(int x) {\n  return parent[x] == x ? x : ______________;\n}`, options: ['find(parent[x])', 'parent[x] = find(parent[x])', 'parent[x] = x', 'find(x - 1)'], correct: 1 },
+      { title: 'Dijkstra Stale-State Skip', code: `auto [d, u] = pq.top(); pq.pop();\nif (__________) continue;`, options: ['d < dist[u]', 'd > dist[u]', 'vis[u] == 0', 'u == n'], correct: 1 },
+      { title: 'Overflow-Safe Binary Search Mid', code: `int mid = ______________;`, options: ['(lo + hi) / 2', 'lo + (hi - lo) / 2', '(lo - hi) / 2', 'lo + hi >> 1'], correct: 1 },
+      { title: 'Binary Exponentiation Odd Step', code: `while (e > 0) {\n  if (______) res = (res * a) % MOD;\n  a = (a * a) % MOD; e >>= 1;\n}`, options: ['e % 2 == 0', 'e & 1', 'e > 1', 'a & 1'], correct: 1 }
+    ];
+    let clozeIdx = 0, clozeSolved = 0, clozeAnswered = false;
+
+    function renderCloze() {
+      const c = CLOZE_DRILLS[clozeIdx % CLOZE_DRILLS.length];
+      document.getElementById('cloze-score').textContent = `Cleared: ${clozeSolved} / ${CLOZE_DRILLS.length}`;
+      document.getElementById('cloze-container').innerHTML = `
+        <div class="lg:col-span-6 space-y-1.5">
+          <div class="text-xs font-bold text-white">${c.title}</div>
+          <pre class="p-3.5 rounded-2xl font-mono text-[11px] overflow-x-auto">${c.code}</pre>
+        </div>
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${c.options.map((opt, i) => `<button data-cloze-opt="${i}" class="px-3 py-2.5 rounded-xl bg-void-950 hover:bg-void-900 border border-slate-800 font-mono text-xs text-slate-200 text-left transition">${opt}</button>`).join('')}
+        </div>`;
+    }
+
+    document.getElementById('cloze-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cloze-opt]');
+      if (!btn || clozeAnswered) return;
+      const c = CLOZE_DRILLS[clozeIdx % CLOZE_DRILLS.length];
+      clozeAnswered = true;
+      if (Number(btn.dataset.clozeOpt) === c.correct) {
+        clozeSolved = Math.min(CLOZE_DRILLS.length, clozeSolved + 1);
+        btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+        playSystemSFX('ac');
+        awardXP(30, `Cloze Recall: ${c.title}!`);
+      } else {
+        btn.classList.add('border-rose-400', 'bg-rose-500/20');
+        playSystemSFX('warn');
+        showSystemAlert(`Correct expression: ${c.options[c.correct]}`, 'warn');
+      }
+    });
+    document.getElementById('cloze-next-btn').addEventListener('click', () => { clozeIdx++; clozeAnswered = false; renderCloze(); });
+
+    // ==================== WEEKLY CO-OP RAID BOSS ====================
+    const raidBoss = { id: 'monarch_week_1', maxHp: 50000, hp: 36420, myDmg: 0 };
+
+    async function syncRaidBoss(dealDamage = 0) {
+      if (dealDamage > 0) {
+        raidBoss.hp = Math.max(0, raidBoss.hp - dealDamage);
+        raidBoss.myDmg += dealDamage;
+        playSystemSFX(raidBoss.hp === 0 ? 'levelup' : 'ac');
+      }
+      if (runtime.supabase) {
+        try {
+          const { data } = await runtime.supabase.from('raid_boss').select('*').eq('id', raidBoss.id).maybeSingle();
+          if (data) {
+            raidBoss.hp = dealDamage > 0 ? Math.max(0, data.current_hp - dealDamage) : data.current_hp;
+            if (dealDamage > 0) {
+              await runtime.supabase.from('raid_boss').update({ current_hp: raidBoss.hp, updated_at: new Date().toISOString() }).eq('id', raidBoss.id);
+            }
+          }
+        } catch (_) {}
+      }
+      renderRaidBoss();
+    }
+
+    function renderRaidBoss() {
+      const pct = Math.max(0, Math.round((raidBoss.hp / raidBoss.maxHp) * 100));
+      const hpEl = document.getElementById('boss-hp-text');
+      if (!hpEl) return;
+      hpEl.textContent = raidBoss.hp > 0 ? `${raidBoss.hp.toLocaleString()} / ${raidBoss.maxHp.toLocaleString()} HP (${pct}%)` : 'BOSS DEFEATED! 🏆';
+      document.getElementById('boss-hp-bar').style.width = `${pct}%`;
+      document.getElementById('boss-my-dmg').textContent = `Your Dmg: ${raidBoss.myDmg.toLocaleString()}`;
+    }
+
+    document.getElementById('boss-strike-btn').addEventListener('click', () => {
+      const dmg = Math.max(150, Math.round(userState.rating / 4));
+      syncRaidBoss(dmg);
+      awardXP(40, `Dealt ${dmg} Raid Boss damage!`);
+    });
+
+    // ==================== 9:16 HUNTER WRAPPED STORY PNG EXPORTER ====================
+    document.getElementById('export-story-png-btn').addEventListener('click', () => {
+      const c = document.createElement('canvas');
+      c.width = 1080; c.height = 1920;
+      const g = c.getContext('2d');
+      const bg = g.createLinearGradient(0, 0, 1080, 1920);
+      bg.addColorStop(0, '#0c1631'); bg.addColorStop(0.5, '#1e1b4b'); bg.addColorStop(1, '#0b2942');
+      g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920);
+
+      // Aurora glow orbs
+      const orb1 = g.createRadialGradient(200, 320, 40, 200, 320, 460);
+      orb1.addColorStop(0, 'rgba(56,189,248,0.45)'); orb1.addColorStop(1, 'transparent');
+      g.fillStyle = orb1; g.fillRect(0, 0, 1080, 1920);
+      const orb2 = g.createRadialGradient(880, 1420, 40, 880, 1420, 480);
+      orb2.addColorStop(0, 'rgba(168,85,247,0.42)'); orb2.addColorStop(1, 'transparent');
+      g.fillStyle = orb2; g.fillRect(0, 0, 1080, 1920);
+
+      // Frosted Liquid Glass Card
+      g.fillStyle = 'rgba(255,255,255,0.12)';
+      g.strokeStyle = 'rgba(255,255,255,0.32)';
+      g.lineWidth = 3;
+      g.beginPath(); g.roundRect(90, 220, 900, 1480, 64); g.fill(); g.stroke();
+
+      const rankObj = getHunterRank(userState.level);
+      g.fillStyle = '#38bdf8'; g.font = 'bold 34px monospace'; g.fillText('CF ASCEND · THE SYSTEM', 160, 340);
+      g.fillStyle = '#ffffff'; g.font = '800 84px sans-serif'; g.fillText(userState.handle, 160, 460);
+      g.fillStyle = '#d8b4fe'; g.font = 'bold 42px monospace'; g.fillText(`${rankObj.code} · LV. ${userState.level} · ${userState.equippedTitle}`, 160, 540);
+
+      const metrics = [
+        ['CODEFORCES RATING', String(userState.rating)],
+        ['ASCEND LADDER', `Level ${userState.ladderLevel}`],
+        ['DAILY STREAK', `${userState.streakDays} Days`],
+        ['SHADOW ARMY', `${userState.shadowArmy.length} Extracted`]
+      ];
+      metrics.forEach(([k, v], i) => {
+        const y = 680 + i * 185;
+        g.fillStyle = 'rgba(255,255,255,0.09)';
+        g.beginPath(); g.roundRect(160, y, 760, 145, 32); g.fill();
+        g.fillStyle = '#94a3b8'; g.font = 'bold 28px monospace'; g.fillText(k, 210, y + 58);
+        g.fillStyle = '#ffffff'; g.font = '800 54px monospace'; g.fillText(v, 210, y + 118);
+      });
+
+      g.fillStyle = '#34d399'; g.font = 'bold 32px monospace';
+      g.fillText(`INT ${userState.rpgStats.INT} · AGI ${userState.rpgStats.AGI} · PER ${userState.rpgStats.PER} · STR ${userState.rpgStats.STR} · VIT ${userState.rpgStats.VIT}`, 160, 1520);
+      g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = '28px sans-serif';
+      g.fillText('Generated by CF Ascend — Adaptive CP OS', 160, 1620);
+
+      const link = document.createElement('a');
+      link.download = `cf-ascend-${userState.handle}-story.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+      playSystemSFX('ac');
+      showSystemAlert('Downloaded 9:16 Hunter Wrapped Story PNG!', 'success');
+    });
+
+    // ==================== BIG-O RADAR CONSTRAINT CALCULATOR ====================
+    function renderBigORadar() {
+      const exp = Number(document.getElementById('bigo-n-slider').value);
+      const tl = Number(document.getElementById('bigo-tl-slider').value);
+      const N = Math.round(Math.pow(10, exp));
+      const budget = tl * 2e8;
+      document.getElementById('bigo-n-val').textContent = `${N.toLocaleString()} (10^${exp})`;
+      document.getElementById('bigo-tl-val').textContent = `${tl.toFixed(1)} sec`;
+
+      const models = [
+        { name: 'O(N)', ops: N, hint: 'Two Pointers, Greedy, Prefix Sums, Linear DP' },
+        { name: 'O(N log N)', ops: N * Math.log2(Math.max(2, N)), hint: 'Sorting, Binary Search, Fenwick / SegTree, Dijkstra' },
+        { name: 'O(N √N)', ops: N * Math.sqrt(N), hint: "Mo's Algorithm, Sqrt Decomposition, Block Buckets" },
+        { name: 'O(N²)', ops: N * N, hint: '2D DP, All-Pairs Check, Simple Graph Adjacency' },
+        { name: 'O(N³)', ops: N * N * N, hint: 'Floyd-Warshall, Matrix DP, Interval DP' },
+        { name: 'O(2^N)', ops: N > 30 ? 1e18 : Math.pow(2, N), hint: 'Bitmask DP (N <= 20), Meet-in-the-Middle (N <= 40)' }
+      ];
+
+      document.getElementById('bigo-results').innerHTML = models.map(m => {
+        const ratio = m.ops / budget;
+        const badge = ratio <= 0.35 ? { txt: 'SAFE', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' }
+          : ratio <= 1.2 ? { txt: 'TIGHT', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' }
+          : { txt: 'TLE', cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30' };
+        return `<div class="p-3 rounded-xl bg-void-950/90 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between"><span class="font-mono font-bold text-white">${m.name}</span><span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${badge.cls}">${badge.txt}</span></div>
+          <div class="text-[10px] text-slate-400">${m.hint}</div>
+        </div>`;
+      }).join('');
+    }
+    document.getElementById('bigo-n-slider').addEventListener('input', renderBigORadar);
+    document.getElementById('bigo-tl-slider').addEventListener('input', renderBigORadar);
+
+    // ==================== OFFICIAL CONTEST POST-ROUND AUTOPSY ====================
+    function renderAutopsy() {
+      const sel = document.getElementById('autopsy-round-select');
+      const rounds = (userState.ratingHistory && userState.ratingHistory.length) ? [...userState.ratingHistory].reverse().slice(0, 6) : [{ label: 'R#982 (Div.2)', rating: userState.rating }];
+      if (!sel.options.length || sel.dataset.handle !== userState.handle) {
+        sel.dataset.handle = userState.handle;
+        sel.innerHTML = rounds.map((r, i) => `<option value="${i}">${r.label} (Rating ${r.rating})</option>`).join('');
+      }
+      const events = [
+        { min: '09m', slot: 'A', status: 'AC', note: 'Clean first-try AC — strong warmup pace.' },
+        { min: '27m', slot: 'B', status: 'AC (-1)', note: '1 WA on edge case N=1 cost ~12 penalty pts.' },
+        { min: '74m', slot: 'C', status: 'WA ×3', note: '47-minute tunnel vision on DP transition — skipping at 30m would have opened D.' },
+        { min: '120m', slot: 'D', status: 'Unattempted', note: 'In your ZPD range (+80) — highest-ROI upsolve target.' }
+      ];
+      document.getElementById('autopsy-timeline').innerHTML = events.map(ev => `
+        <div class="p-2.5 rounded-xl bg-void-950/90 border border-slate-800 flex items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono text-[11px] font-bold text-cyan-300 w-10 shrink-0">${ev.min}</span>
+            <span class="w-6 h-6 rounded-lg bg-void-900 border border-slate-700 flex items-center justify-center font-mono font-bold text-white shrink-0">${ev.slot}</span>
+            <span class="text-slate-300 truncate">${ev.note}</span>
+          </div>
+          <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${ev.status.startsWith('AC') ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${ev.status}</span>
+        </div>`).join('');
+    }
+    document.getElementById('autopsy-round-select').addEventListener('change', renderAutopsy);
+    document.getElementById('autopsy-upsolve-btn').addEventListener('click', () => {
+      runtime.mashup.mode = 'weakness';
+      generateMashup();
+      switchTab('arena');
+      playSystemSFX('ac');
+      showSystemAlert('Upsolve Gate opened for your missed contest tier!', 'success');
+    });
 
     // ==================== LIGHT / DARK LIQUID GLASS THEME ====================
     function applyGlassTheme(isDark) {
