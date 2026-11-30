@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,42 +39,243 @@
     };
   </script>
   <style>
+    * { -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #050811;
+      background-color: #eef3ff;
       background-image:
-        radial-gradient(circle at 15% 0%, rgba(0, 229, 255, 0.08), transparent 40%),
-        radial-gradient(circle at 85% 10%, rgba(168, 85, 247, 0.08), transparent 38%);
-      color: #e2e8f0;
-      font-family: 'Inter', system-ui, sans-serif;
+        radial-gradient(ellipse 72% 58% at 8% 6%, rgba(125, 211, 252, 0.55), transparent 60%),
+        radial-gradient(ellipse 65% 52% at 92% 10%, rgba(196, 181, 253, 0.52), transparent 58%),
+        radial-gradient(ellipse 58% 48% at 52% 96%, rgba(110, 231, 183, 0.36), transparent 60%),
+        radial-gradient(ellipse 46% 44% at 86% 74%, rgba(251, 207, 232, 0.42), transparent 58%),
+        linear-gradient(155deg, #f5f8ff 0%, #eef2ff 48%, #f8faff 100%);
+      background-attachment: fixed;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
     }
+
+    /* Floating Liquid Glass Header Capsule */
+    header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 100%) !important;
+      backdrop-filter: blur(32px) saturate(210%) !important;
+      -webkit-backdrop-filter: blur(32px) saturate(210%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.82) !important;
+      box-shadow: 0 10px 34px rgba(30, 58, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    /* Primary Luminous Liquid Glass Surface */
     .sys-panel {
-      background: linear-gradient(180deg, rgba(14, 23, 42, 0.92) 0%, rgba(9, 15, 30, 0.96) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.2);
-      box-shadow: 0 0 24px rgba(0, 229, 255, 0.04), inset 0 1px 0 rgba(0, 229, 255, 0.08);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.48) 100%);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 18px 46px rgba(30, 58, 138, 0.08),
+        0 2px 8px rgba(15, 23, 42, 0.04),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 0 rgba(148, 163, 184, 0.16);
+      border-radius: 26px !important;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
     }
+    .sys-panel:hover {
+      box-shadow:
+        0 24px 56px rgba(30, 58, 138, 0.12),
+        0 4px 12px rgba(15, 23, 42, 0.05),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+    }
+
+    /* Iridescent Monarch Hero Glass Panel */
     .sys-panel-monarch {
-      background: linear-gradient(180deg, rgba(24, 16, 46, 0.92) 0%, rgba(11, 13, 28, 0.96) 100%);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      box-shadow: 0 0 28px rgba(168, 85, 247, 0.08);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(238, 242, 255, 0.62) 55%, rgba(243, 232, 255, 0.56) 100%);
+      backdrop-filter: blur(32px) saturate(220%);
+      -webkit-backdrop-filter: blur(32px) saturate(220%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 22px 52px rgba(88, 86, 214, 0.13),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      border-radius: 26px !important;
     }
-    .sys-glow-text { text-shadow: 0 0 12px rgba(0, 229, 255, 0.45); }
+
+    /* Inner Frosted Capsules */
+    .bg-void-950, .bg-void-950\/90, .bg-void-950\/80, .bg-void-950\/70, .bg-void-900, .bg-void-900\/90, .bg-void-850, .bg-white\/5, .bg-white\/10 {
+      background-color: rgba(255, 255, 255, 0.58) !important;
+      border-color: rgba(148, 163, 184, 0.28) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .border-slate-800, .border-slate-700, .border-slate-800\/80, .border-white\/15, .border-white\/20 {
+      border-color: rgba(148, 163, 184, 0.28) !important;
+    }
+
+    /* High-Contrast Daylight Typography Overrides */
+    .text-white { color: #0f172a !important; }
+    .text-slate-100, .text-slate-200, .text-slate-200\/80 { color: #1e293b !important; }
+    .text-slate-300, .text-slate-300\/80 { color: #334155 !important; }
+    .text-slate-400 { color: #64748b !important; }
+    .text-cyan-100, .text-cyan-200, .text-cyan-300, .text-cyan-400 { color: #0284c7 !important; }
+    .text-purple-100, .text-purple-200, .text-purple-300, .text-purple-400 { color: #6d28d9 !important; }
+    .text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400 { color: #059669 !important; }
+    .text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400 { color: #b45309 !important; }
+    .text-rose-100, .text-rose-200, .text-rose-300, .text-rose-400 { color: #e11d48 !important; }
+    .text-void-950 { color: #ffffff !important; }
+    .bg-cyan-400, .bg-cyan-500 { background: linear-gradient(135deg, #007AFF, #0ea5e9) !important; color: #ffffff !important; border: none !important; box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28); }
+    .bg-cyan-400:hover { filter: brightness(1.06); }
+    .bg-emerald-400, .bg-emerald-500 { background: linear-gradient(135deg, #10b981, #059669) !important; color: #ffffff !important; }
+    .bg-purple-500 { background: linear-gradient(135deg, #6366f1, #8b5cf6) !important; color: #ffffff !important; }
+    .bg-amber-400 { background: linear-gradient(135deg, #f59e0b, #d97706) !important; color: #ffffff !important; }
+    .bg-rose-500 { background: linear-gradient(135deg, #f43f5e, #e11d48) !important; color: #ffffff !important; }
+    .bg-gradient-to-br.from-cyan-400 i { color: #ffffff !important; }
+
+    .sys-glow-text { text-shadow: none; background: linear-gradient(135deg, #0f172a 0%, #0284c7 60%, #6d28d9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Segmented Liquid Glass Nav Pills */
+    .nav-btn {
+      border-radius: 9999px !important;
+      color: #475569 !important;
+      font-weight: 600;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.72) !important;
+      color: #0f172a !important;
+    }
     .nav-btn.active {
-      background: rgba(0, 229, 255, 0.12);
-      color: #00e5ff;
-      border-color: rgba(0, 229, 255, 0.45);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
+      background: #ffffff !important;
+      color: #007AFF !important;
+      border-color: rgba(255, 255, 255, 0.95) !important;
+      box-shadow: 0 6px 18px rgba(0, 122, 255, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
     }
+
+    /* Mobile Floating iOS Bottom Dock */
+    #mobile-bottom-dock {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.72) 100%);
+      backdrop-filter: blur(28px) saturate(210%);
+      -webkit-backdrop-filter: blur(28px) saturate(210%);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .mob-tab-btn.active {
+      background: rgba(0, 122, 255, 0.12);
+      color: #007AFF !important;
+    }
+
+    input, select, textarea {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(148, 163, 184, 0.38) !important;
+      color: #0f172a !important;
+      backdrop-filter: blur(12px);
+    }
+    input::placeholder, textarea::placeholder { color: #94a3b8 !important; }
+    input:focus, select:focus, textarea:focus {
+      border-color: #007AFF !important;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+    }
+
+    pre { background: #0f172a !important; color: #f8fafc !important; border-color: rgba(15, 23, 42, 0.2) !important; }
+    #modal-overlay { background: rgba(15, 23, 42, 0.35) !important; backdrop-filter: blur(12px); }
+    #modal-content { background: rgba(255, 255, 255, 0.88) !important; }
+
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: #090f1e; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #1f3154; border-radius: 9999px; }
-    @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 10px rgba(0,229,255,0.25); } 50% { box-shadow: 0 0 22px rgba(0,229,255,0.55); } }
-    .sys-pulse { animation: pulseGlow 2.4s ease-in-out infinite; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); border-radius: 9999px; }
+
+    #glass-tooltip {
+      position: fixed;
+      z-index: 90;
+      pointer-events: none;
+      max-width: 260px;
+      padding: 9px 13px;
+      border-radius: 14px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      transform: translateY(4px) scale(0.97);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    #glass-tooltip.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+    /* ==================== APPLE DARK LIQUID GLASS (visionOS / macOS Tahoe Dark) ==================== */
+    html.dark-glass body {
+      background-color: #0b1121;
+      background-image:
+        radial-gradient(ellipse 70% 55% at 10% 8%, rgba(14, 165, 233, 0.34), transparent 60%),
+        radial-gradient(ellipse 64% 52% at 90% 10%, rgba(139, 92, 246, 0.32), transparent 58%),
+        radial-gradient(ellipse 56% 48% at 50% 94%, rgba(20, 184, 166, 0.22), transparent 60%),
+        radial-gradient(ellipse 46% 42% at 84% 74%, rgba(236, 72, 153, 0.16), transparent 58%),
+        linear-gradient(155deg, #0b1328 0%, #111b36 50%, #0d1429 100%);
+      color: #f8fafc;
+    }
+    html.dark-glass header {
+      background: linear-gradient(180deg, rgba(30, 41, 68, 0.72) 0%, rgba(15, 23, 42, 0.56) 100%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18) !important;
+      box-shadow: 0 10px 36px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    html.dark-glass .sys-panel {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.19);
+      box-shadow: 0 20px 48px rgba(2, 6, 23, 0.44), inset 0 1.5px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    }
+    html.dark-glass .sys-panel-monarch {
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.22) 0%, rgba(56, 189, 248, 0.11) 55%, rgba(255, 255, 255, 0.05) 100%);
+      border: 1.5px solid rgba(216, 180, 254, 0.30);
+      box-shadow: 0 22px 52px rgba(10, 8, 36, 0.5), inset 0 1.5px 1px rgba(255, 255, 255, 0.32);
+    }
+    html.dark-glass .bg-void-950, html.dark-glass .bg-void-950\/90, html.dark-glass .bg-void-950\/80, html.dark-glass .bg-void-950\/70,
+    html.dark-glass .bg-void-900, html.dark-glass .bg-void-900\/90, html.dark-glass .bg-void-850, html.dark-glass .bg-white\/5, html.dark-glass .bg-white\/10 {
+      background-color: rgba(15, 23, 42, 0.44) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    html.dark-glass .text-white { color: #f8fafc !important; }
+    html.dark-glass .text-slate-900 { color: #f8fafc !important; }
+    html.dark-glass .text-slate-100, html.dark-glass .text-slate-200, html.dark-glass .text-slate-200\/80 { color: #e2e8f0 !important; }
+    html.dark-glass .text-slate-300, html.dark-glass .text-slate-300\/80 { color: #cbd5e1 !important; }
+    html.dark-glass .text-slate-400 { color: #94a3b8 !important; }
+    html.dark-glass .text-cyan-100, html.dark-glass .text-cyan-200, html.dark-glass .text-cyan-300, html.dark-glass .text-cyan-400 { color: #38bdf8 !important; }
+    html.dark-glass .text-purple-100, html.dark-glass .text-purple-200, html.dark-glass .text-purple-300, html.dark-glass .text-purple-400 { color: #c084fc !important; }
+    html.dark-glass .text-emerald-100, html.dark-glass .text-emerald-200, html.dark-glass .text-emerald-300, html.dark-glass .text-emerald-400 { color: #34d399 !important; }
+    html.dark-glass .text-amber-100, html.dark-glass .text-amber-200, html.dark-glass .text-amber-300, html.dark-glass .text-amber-400 { color: #fbbf24 !important; }
+    html.dark-glass .text-rose-100, html.dark-glass .text-rose-200, html.dark-glass .text-rose-300, html.dark-glass .text-rose-400 { color: #fb7185 !important; }
+    html.dark-glass .sys-glow-text { background: linear-gradient(135deg, #ffffff 0%, #38bdf8 60%, #c084fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    html.dark-glass .nav-btn { color: #cbd5e1 !important; }
+    html.dark-glass .nav-btn:hover { background: rgba(255, 255, 255, 0.12) !important; color: #ffffff !important; }
+    html.dark-glass .nav-btn.active {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(56, 189, 248, 0.18)) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+    html.dark-glass #mobile-bottom-dock {
+      background: linear-gradient(180deg, rgba(24, 34, 58, 0.84), rgba(15, 23, 42, 0.78));
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 14px 40px rgba(2, 6, 23, 0.55);
+    }
+    html.dark-glass .mob-tab-btn { color: #94a3b8 !important; }
+    html.dark-glass .mob-tab-btn.active { background: rgba(56, 189, 248, 0.18); color: #38bdf8 !important; }
+    html.dark-glass input, html.dark-glass select, html.dark-glass textarea {
+      background-color: rgba(15, 23, 42, 0.56) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+      color: #f8fafc !important;
+    }
+    html.dark-glass #modal-overlay { background: rgba(2, 6, 23, 0.62) !important; }
+    html.dark-glass #modal-content { background: rgba(18, 26, 46, 0.90) !important; border-color: rgba(255, 255, 255, 0.22) !important; }
+    html.dark-glass #glass-tooltip {
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-cyan-400/30 selection:text-cyan-100 overflow-x-hidden">
 
   <!-- [SYSTEM] Holographic Alert Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+  <!-- Floating Liquid Glass Smart Tooltip -->
+  <div id="glass-tooltip" role="tooltip"></div>
 
   <!-- Modal Overlay -->
   <div id="modal-overlay" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
@@ -112,23 +313,33 @@
           <input id="handle-input" type="text" placeholder="CF Handle (e.g. tourist)" value="demo_expert"
             class="w-full pl-8 pr-2.5 py-1.5 text-xs sm:text-sm font-mono rounded-lg bg-void-900 border border-cyan-500/30 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition" />
         </div>
-        <button id="sync-btn" type="submit"
-          class="px-3 py-1.5 text-xs font-bold rounded-lg bg-cyan-400 hover:bg-cyan-300 text-void-950 transition flex items-center gap-1.5 shrink-0">
+        <button id="sync-btn" type="submit" data-tip="Fetch your real Codeforces rating & recent 400 submissions to compute your live skill radar."
+          class="px-3.5 py-1.5 text-xs font-bold rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 transition flex items-center gap-1.5 shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Sync CF</span>
         </button>
       </form>
 
-      <!-- Cloud Auth / Multi-User & ICPC -->
+      <!-- Cloud Auth / Multi-User, Party & Quick Guide -->
       <div class="flex items-center gap-2 shrink-0">
-        <button id="cloud-auth-btn" type="button"
-          class="px-2.5 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-purple-500/40 text-xs font-medium text-purple-200 flex items-center gap-1.5 transition">
+        <button id="theme-toggle-btn" type="button" data-tip="Switch between Apple Daylight Liquid Glass and Dark Liquid Glass."
+          class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white flex items-center gap-1 transition" aria-label="Toggle Light/Dark Mode">
+          <i id="theme-icon" data-lucide="moon" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span id="theme-label" class="hidden lg:inline">Dark</span>
+        </button>
+        <button id="guide-btn" type="button" data-tip="New here? Open a 30-second visual guide explaining every tab and workflow."
+          class="px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white flex items-center gap-1 transition">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5 text-cyan-300"></i>
+          <span class="hidden sm:inline">Guide</span>
+        </button>
+        <button id="cloud-auth-btn" type="button" data-tip="Sign in or create a free cloud account to sync your progress across devices & join the Guild Leaderboard."
+          class="px-3 py-1.5 rounded-full bg-void-900 hover:bg-void-800 border border-purple-400/40 text-xs font-medium text-purple-100 flex items-center gap-1.5 transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span id="cloud-btn-label" class="hidden sm:inline">Cloud / Hunters</span>
         </button>
-        <button id="team-mode-btn" type="button" title="ICPC 3-Hunter Raid Party"
-          class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-void-900 hover:bg-void-800 text-slate-300 border border-slate-700/80 transition hidden lg:flex items-center gap-1">
-          <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-400"></i>
+        <button id="team-mode-btn" type="button" data-tip="ICPC Team Mode: combine 3 Codeforces handles into one shared team skill radar."
+          class="px-2.5 py-1.5 text-xs font-medium rounded-full bg-void-900 hover:bg-void-800 text-slate-200 border border-white/20 transition hidden lg:flex items-center gap-1">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-300"></i>
           <span>Party</span>
         </button>
         <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg bg-void-900 border border-slate-800 text-slate-300" aria-label="Menu">
@@ -140,34 +351,48 @@
     <!-- Navigation Tabs -->
     <div id="nav-bar" class="hidden md:block border-t border-cyan-500/15 bg-void-950/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap md:flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-thin">
-        <button data-tab="dashboard" class="nav-btn active px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="dashboard" data-tip="Home base: your auto-verified Daily Quest, live RPG stats, skill radar, and weak-tag diagnosis." class="nav-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="shield" class="w-3.5 h-3.5"></i> Hunter Status
         </button>
-        <button data-tab="arena" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="arena" data-tip="Timed ThemeCP-style mashup contests, Roguelike Survival, and live online 1v1 Hunter Duels." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="swords" class="w-3.5 h-3.5"></i> Dungeon Gates
         </button>
-        <button data-tab="practice" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="practice" data-tip="Personalized next-problem recommendations, Spaced-Repetition reviews, and your conquered Shadow Army." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="ghost" class="w-3.5 h-3.5"></i> Queue, SRS &amp; Shadows
         </button>
-        <button data-tab="drills" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="drills" data-tip="60-second read-only Pattern Sprints, Counterexample Hack puzzles, and the visual Algorithmic Skill Tree." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> Trials &amp; Skill Tree
         </button>
-        <button data-tab="analytics" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="analytics" data-tip="Multi-user Guild Leaderboard, Rating-ROI What-If simulator, contest skip-policy lab, and SVG profile card." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Guild &amp; ROI Lab
         </button>
-        <button data-tab="studio" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-transparent text-slate-300 hover:text-white hover:bg-void-850 transition flex items-center gap-1.5 whitespace-nowrap">
+        <button data-tab="studio" data-tip="Interactive Graph/Tree BFS visualizer, searchable Mistake Journal, and personal Pattern Lexicon." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
           <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Visualizer &amp; Journal
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 pt-5 pb-28 md:pb-10 space-y-6">
     <!-- Live Sync / System Banner -->
     <div id="sync-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border"></div>
 
     <!-- ==================== TAB 1: HUNTER STATUS & DAILY QUEST ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
+      <!-- New-User Quick Start Banner (Dismissible) -->
+      <div id="onboarding-banner" class="sys-panel rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4 border-cyan-300/35">
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/40 text-cyan-100 font-bold tracking-wide">START HERE</span>
+          <div class="flex flex-wrap items-center gap-3 text-slate-200">
+            <span class="flex items-center gap-1.5"><strong class="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center font-mono text-[10px] text-cyan-200">1</strong> Enter your CF handle above &amp; click <strong>Sync CF</strong></span>
+            <span class="text-white/25 hidden sm:inline">→</span>
+            <span class="flex items-center gap-1.5"><strong class="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center font-mono text-[10px] text-purple-200">2</strong> Sign in via <strong>Cloud</strong> to save progress anywhere</span>
+            <span class="text-white/25 hidden sm:inline">→</span>
+            <span class="flex items-center gap-1.5"><strong class="w-5 h-5 rounded-full bg-white/15 inline-flex items-center justify-center font-mono text-[10px] text-emerald-200">3</strong> Hover any button to see what it does</span>
+          </div>
+        </div>
+        <button id="dismiss-onboarding-btn" type="button" data-tip="Hide this quick-start bar (you can always reopen the full Guide from the top bar)." class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] text-slate-200 font-medium transition">Got it</button>
+      </div>
 
       <!-- Solo Leveling Daily Quest + RPG Hunter Status Window -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -185,19 +410,21 @@
                 <span class="text-cyan-300" id="dq-countdown">10:30:00 left</span>
               </div>
             </div>
-            <p class="text-xs text-slate-400 mb-3">Complete all 4 daily objectives before midnight to claim <strong class="text-cyan-300">+250 XP &amp; +3 Stat Points</strong> and avoid the Penalty Zone.</p>
+            <p class="text-xs text-slate-200/80 mb-3">All 4 objectives are <strong class="text-cyan-200">verified automatically</strong> from your Codeforces submissions &amp; trials. Clearing all 4 before midnight auto-awards <strong class="text-cyan-200">+250 XP &amp; Streak +1</strong>.</p>
 
-            <!-- Daily Problem Highlight + 4 Quest Objectives -->
+            <!-- Daily Problem Highlight + 4 Auto-Verified Quest Objectives -->
             <div id="daily-quest-list" class="space-y-2"></div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-cyan-500/15">
-            <div class="flex items-center gap-2 text-[11px] text-slate-400">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
+            <div class="flex items-center gap-2 text-[11px] text-slate-300">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
               <span>Streak Shields: <strong id="streak-shields" class="text-emerald-300 font-mono">2</strong></span>
+              <span class="text-white/25">|</span>
+              <span id="dq-auto-status" class="font-mono text-cyan-200">Auto-Tracking Active</span>
             </div>
-            <button id="claim-dq-btn" type="button" class="px-4 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 disabled:bg-void-800 disabled:text-slate-500 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span id="claim-dq-label">Complete All 4 to Claim</span>
+            <button id="verify-dq-cf-btn" type="button" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition flex items-center gap-1.5">
+              <i data-lucide="radar" class="w-3.5 h-3.5 text-cyan-300"></i> <span>Auto-Check CF AC</span>
             </button>
           </div>
         </div>
@@ -205,17 +432,32 @@
         <!-- Hunter Status & Allocatable RPG Attributes -->
         <div class="sys-panel-monarch rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300">STATUS WINDOW</span>
-                <div class="flex items-center gap-2 mt-0.5">
-                  <h2 id="status-handle" class="text-lg font-extrabold text-white font-mono">demo_expert</h2>
-                  <span id="status-rank-pill" class="px-2 py-0.5 rounded-md bg-purple-500/20 border border-purple-400/40 text-purple-200 font-mono text-[11px] font-bold">B-RANK</span>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <!-- Apple-Style Circular XP Progress Ring -->
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center" data-tip="Your Hunter Level & XP ring — fills automatically as you clear quests, gates, and drills.">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                    <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="6" />
+                    <circle id="status-xp-ring" cx="32" cy="32" r="26" fill="none" stroke="url(#xpRingGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="90" />
+                    <defs>
+                      <linearGradient id="xpRingGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#007AFF" />
+                        <stop offset="100%" stop-color="#8b5cf6" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="text-[8px] font-mono uppercase text-slate-400 leading-none">LV</span>
+                    <span id="status-level" class="text-lg font-extrabold font-mono text-slate-900 leading-tight">12</span>
+                  </div>
                 </div>
-              </div>
-              <div class="text-right">
-                <div class="text-[10px] font-mono text-slate-400">LEVEL</div>
-                <div id="status-level" class="text-2xl font-extrabold font-mono text-cyan-300 sys-glow-text">12</div>
+                <div class="min-w-0">
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300 font-bold">HUNTER PROFILE</span>
+                  <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <h2 id="status-handle" class="text-lg font-extrabold text-white font-mono truncate">demo_expert</h2>
+                    <span id="status-rank-pill" class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 font-mono text-[10px] font-bold">B-RANK</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -236,10 +478,10 @@
               <select id="title-select" class="bg-void-950 border border-purple-500/35 rounded-lg px-2 py-1 text-xs text-purple-200 font-semibold focus:outline-none"></select>
             </div>
 
-            <!-- Allocatable Attributes -->
+            <!-- Auto-Calculated Hunter Attributes -->
             <div class="flex items-center justify-between text-[11px] font-mono mb-2">
-              <span class="text-slate-400 uppercase">Hunter Attributes</span>
-              <span class="text-amber-300">Available Points: <strong id="unspent-pts" class="text-sm">3</strong></span>
+              <span class="text-slate-200/80 uppercase">Auto-Synced Attributes</span>
+              <span class="text-cyan-300 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/15">Live Telemetry</span>
             </div>
             <div id="rpg-stats-grid" class="grid grid-cols-5 gap-1.5 text-center"></div>
           </div>
@@ -369,29 +611,29 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="mashup-modes">
-          <button data-mode="balanced" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-cyan-500/15 border-cyan-400/50 text-cyan-200">
+          <button data-mode="balanced" data-tip="Standard 2-hour, 4-problem virtual contest mirroring a real Codeforces Div.2/Div.3 round." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-cyan-500/15 border-cyan-400/50 text-cyan-100">
             <div class="text-xs font-bold">Blue Gate (Div.2)</div>
-            <div class="text-[10px] text-slate-400">120m · Balanced</div>
+            <div class="text-[10px] text-slate-300/80">120m · Balanced</div>
           </button>
-          <button data-mode="weakness" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-rose-500/40">
+          <button data-mode="weakness" data-tip="Biases slots toward your 3 weakest algorithmic tags from your radar. Awards 1.5× XP!" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-rose-400/50">
             <div class="text-xs font-bold text-rose-300">Red Gate (Weak)</div>
-            <div class="text-[10px] text-slate-400">1.5× XP · Low tags</div>
+            <div class="text-[10px] text-slate-300/80">1.5× XP · Low tags</div>
           </button>
-          <button data-mode="speed" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-slate-700">
+          <button data-mode="speed" data-tip="60-minute sprint of slightly easier problems to sharpen fast, bug-free implementation speed." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-white/30">
             <div class="text-xs font-bold">Speed Dungeon</div>
-            <div class="text-[10px] text-slate-400">60m · AGI drill</div>
+            <div class="text-[10px] text-slate-300/80">60m · AGI drill</div>
           </button>
-          <button data-mode="survival" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-rose-500/40">
+          <button data-mode="survival" data-tip="Roguelike mode: start with 3 lives. Every AC adds +10 min, WAs burn 3 min, skips cost a life." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-amber-400/50">
             <div class="text-xs font-bold text-amber-300">Demon Castle</div>
-            <div class="text-[10px] text-slate-400">3 lives · Survival</div>
+            <div class="text-[10px] text-slate-300/80">3 lives · Survival</div>
           </button>
-          <button data-mode="warmup" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-slate-700">
+          <button data-mode="warmup" data-tip="20-minute 2-problem micro-warmup designed right before an official Codeforces contest." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-white/30">
             <div class="text-xs font-bold">Instant Dungeon</div>
-            <div class="text-[10px] text-slate-400">20m · 2 probs</div>
+            <div class="text-[10px] text-slate-300/80">20m · 2 probs</div>
           </button>
-          <button data-mode="duel" class="mode-btn px-3 py-2 rounded-xl border text-left transition bg-void-950 border-slate-800 text-slate-300 hover:border-purple-500/40">
+          <button data-mode="duel" data-tip="Live online 1v1 duel! Create a GATE-XXXX room code and share it with a friend for real-time Lockout racing." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-purple-400/50">
             <div class="text-xs font-bold text-purple-300">1v1 Hunter Duel</div>
-            <div class="text-[10px] text-slate-400">Match opponent</div>
+            <div class="text-[10px] text-slate-300/80">Live Online Room</div>
           </button>
         </div>
 
@@ -481,18 +723,30 @@
           <div class="sys-panel rounded-2xl p-5">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h2 class="text-sm font-bold text-white">Calibrated Problem Queue (Problem DNA)</h2>
-                <p class="text-xs text-slate-400">Unattempted targets calibrated to your ZPD (+85) · Each AC awards +80 XP</p>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-bold text-white">Rank-Growth Problem Optimizer</h2>
+                  <span id="cf-pool-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live CF Engine</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Ranked by Weak-Tag Gap × Personal ZPD × Div.2/3 Frequency × Recency to maximize rating gain</p>
               </div>
-              <select id="rec-tag-filter" class="bg-void-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none">
-                <option value="all">All Bottleneck Tags</option>
-                <option value="dp">dp</option>
-                <option value="graphs">graphs</option>
-                <option value="trees">trees</option>
-                <option value="binary search">binary search</option>
-                <option value="data structures">data structures</option>
-                <option value="greedy">greedy</option>
-              </select>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="rec-strategy-select" data-tip="Choose your practice goal: Optimal Rank-Lift mixes Warmup + Core ZPD + Stretch; Plateau Breaker targets +100 rating." class="bg-void-950 border border-slate-700 rounded-full px-3 py-1.5 text-xs text-slate-200 font-semibold focus:outline-none">
+                  <option value="rank_lift">Optimal Rank-Lift Mix</option>
+                  <option value="plateau">Plateau Breaker (+100)</option>
+                  <option value="weakest">Fix Weakest Tag</option>
+                  <option value="speed">Speed &amp; Confidence (-100)</option>
+                </select>
+                <select id="rec-tag-filter" class="bg-void-950 border border-slate-700 rounded-full px-3 py-1.5 text-xs text-slate-200 focus:outline-none">
+                  <option value="all">All Bottleneck Tags</option>
+                  <option value="dp">dp</option>
+                  <option value="graphs">graphs</option>
+                  <option value="trees">trees</option>
+                  <option value="binary search">binary search</option>
+                  <option value="data structures">data structures</option>
+                  <option value="greedy">greedy</option>
+                  <option value="math">math</option>
+                </select>
+              </div>
             </div>
             <div id="recommended-list" class="space-y-3"></div>
           </div>
@@ -780,6 +1034,28 @@
     </section>
   </main>
 
+  <!-- iOS-Style Floating Liquid Glass Bottom Dock (Mobile Only) -->
+  <nav id="mobile-bottom-dock" class="md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full px-2 py-1.5 flex items-center justify-around">
+    <button data-mob-tab="dashboard" class="mob-tab-btn active flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="shield" class="w-4 h-4 mb-0.5"></i><span>Status</span>
+    </button>
+    <button data-mob-tab="arena" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="swords" class="w-4 h-4 mb-0.5"></i><span>Gates</span>
+    </button>
+    <button data-mob-tab="practice" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="ghost" class="w-4 h-4 mb-0.5"></i><span>Queue</span>
+    </button>
+    <button data-mob-tab="drills" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="brain-circuit" class="w-4 h-4 mb-0.5"></i><span>Trials</span>
+    </button>
+    <button data-mob-tab="analytics" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="trophy" class="w-4 h-4 mb-0.5"></i><span>Guild</span>
+    </button>
+    <button data-mob-tab="studio" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
+      <i data-lucide="code-2" class="w-4 h-4 mb-0.5"></i><span>Studio</span>
+    </button>
+  </nav>
+
   <script>
     // =========================================================================
     // OPTIONAL PRE-CONFIGURED SUPABASE CREDENTIALS FOR LIVE GITHUB PAGES HOSTING
@@ -977,7 +1253,10 @@
       cloudUser: null,
       cloudCfg: { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY },
       guildRows: [],
-      duelRoom: { active: false, isOnline: false, code: '', role: 'host', lockout: true, hostHandle: '', guestHandle: 'Waiting...', hostSolved: [], guestSolved: [], channel: null }
+      duelRoom: { active: false, isOnline: false, code: '', role: 'host', lockout: true, hostHandle: '', guestHandle: 'Waiting...', hostSolved: [], guestSolved: [], channel: null },
+      liveCFProblems: [],
+      cfPoolLoaded: false,
+      isDarkGlass: false
     };
 
     // ==================== FULL PERSISTENCE & SUPABASE CLOUD SYNC ====================
@@ -1149,11 +1428,11 @@
     // ==================== SYSTEM ALERTS & XP ENGINE ====================
     function showSystemAlert(message, type = 'info') {
       const styles = {
-        info: 'bg-void-900/95 border-cyan-400/50 text-cyan-100',
-        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-100',
-        levelup: 'bg-purple-950/95 border-purple-400 text-purple-100 sys-pulse',
-        warn: 'bg-amber-950/95 border-amber-400/50 text-amber-100',
-        error: 'bg-rose-950/95 border-rose-400/50 text-rose-100'
+        info: 'bg-white/90 border-sky-300 text-slate-900 backdrop-blur-xl',
+        success: 'bg-white/95 border-emerald-400 text-emerald-950 backdrop-blur-xl',
+        levelup: 'bg-white/95 border-purple-400 text-purple-950 backdrop-blur-xl',
+        warn: 'bg-white/95 border-amber-400 text-amber-950 backdrop-blur-xl',
+        error: 'bg-white/95 border-rose-400 text-rose-950 backdrop-blur-xl'
       };
       const prefix = type === 'levelup' ? '[SYSTEM · LEVEL UP]' : '[SYSTEM]';
       const el = document.createElement('div');
@@ -1167,19 +1446,52 @@
       return 600 + lvl * 120;
     }
 
+    function computeAutoAttributes() {
+      const ts = userState.tagStats || {};
+      const v = userState.verdicts || { OK: 1, WRONG_ANSWER: 0 };
+      const dpMathAvg = ((ts.dp?.eff || 1200) + (ts.math?.eff || 1200)) / 2;
+      const graphDsAvg = ((ts.graphs?.eff || 1200) + (ts.trees?.eff || 1200) + (ts['data structures']?.eff || 1200)) / 3;
+      const execVals = CORE_TAGS.map(t => ts[t]?.exec || 60);
+      const avgExec = execVals.reduce((a, b) => a + b, 0) / execVals.length;
+      const acRate = (v.OK || 0) / Math.max(1, (v.OK || 0) + (v.WRONG_ANSWER || 0));
+
+      userState.rpgStats = {
+        INT: Math.min(99, Math.max(10, Math.round((dpMathAvg - 700) / 28))),
+        AGI: Math.min(99, Math.max(10, Math.round(avgExec * 0.45 + (runtime.sprint.streak || 0) * 2))),
+        PER: Math.min(99, Math.max(10, Math.round(acRate * 48 + (runtime.hack.solved || 0) * 4))),
+        STR: Math.min(99, Math.max(10, Math.round((graphDsAvg - 700) / 28))),
+        VIT: Math.min(99, Math.max(10, Math.round(userState.streakDays * 2.5 + (userState.shadowArmy?.length || 0) * 3 + Math.min(25, (userState.solvedList?.length || 0) / 10))))
+      };
+    }
+
+    function checkAutoDailyQuest() {
+      const dq = userState.dailyQuest;
+      if (!dq) return;
+      if ((userState.solvedList || []).includes(dq.dailyProblemId)) {
+        dq.dailyProblemDone = true;
+      }
+      const allDone = dq.dailyProblemDone && dq.sprintsDone >= 3 && dq.srsDone && dq.hackDone;
+      if (allDone && !dq.claimed) {
+        dq.claimed = true;
+        userState.streakDays++;
+        awardXP(250, 'Daily Quest Auto-Completed! Streak +1');
+      }
+    }
+
     function awardXP(amount, reason = '') {
       userState.xp += amount;
       let leveledUp = false;
       while (userState.xp >= xpNeededForLevel(userState.level)) {
         userState.xp -= xpNeededForLevel(userState.level);
         userState.level++;
-        userState.unspentPts += 3;
         leveledUp = true;
       }
+      computeAutoAttributes();
+      checkAutoDailyQuest();
       persistState();
       if (leveledUp) {
         const r = getHunterRank(userState.level);
-        showSystemAlert(`You reached Level ${userState.level} (${r.code})! +3 Stat Points unlocked.`, 'levelup');
+        showSystemAlert(`You reached Level ${userState.level} (${r.code})! Attributes upgraded automatically.`, 'levelup');
       } else if (reason) {
         showSystemAlert(`+${amount} XP — ${reason}`, 'success');
       }
@@ -1475,6 +1787,8 @@
         });
 
         activeProfileKey = userState.handle;
+        computeAutoAttributes();
+        checkAutoDailyQuest();
         persistState(true);
         banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
         banner.innerHTML = `<span>Synced live Codeforces handle <strong>${userState.handle}</strong> (${subs.length} submissions analyzed) and saved to your Hunter profile.</span><button id="dismiss-banner" class="underline text-emerald-300">Dismiss</button>`;
@@ -1509,9 +1823,11 @@
       document.getElementById('status-handle').textContent = userState.handle;
       document.getElementById('status-rank-pill').textContent = rankObj.code;
       document.getElementById('status-level').textContent = userState.level;
+      computeAutoAttributes();
       document.getElementById('status-xp-text').textContent = `${userState.xp} / ${xpMax} XP`;
       document.getElementById('status-xp-bar').style.width = `${xpPct}%`;
-      document.getElementById('unspent-pts').textContent = userState.unspentPts;
+      const ringEl = document.getElementById('status-xp-ring');
+      if (ringEl) ringEl.setAttribute('stroke-dashoffset', String(163.36 * (1 - xpPct / 100)));
       document.getElementById('kpi-cf-rating').textContent = userState.rating;
       document.getElementById('kpi-ladder-level').textContent = `Lvl ${userState.ladderLevel}`;
       document.getElementById('kpi-zpd').textContent = `+${userState.zpdOffset}`;
@@ -1526,48 +1842,57 @@
         return `<option value="${t.name}" ${locked ? 'disabled' : ''} ${userState.equippedTitle === t.name ? 'selected' : ''}>${t.name}${locked ? ` (Lv.${t.reqLvl})` : ''}</option>`;
       }).join('');
 
-      // RPG Attributes grid
+      // Auto-computed RPG Attributes grid (no manual + buttons)
+      const statHints = { INT: 'DP & Math', AGI: 'Speed', PER: 'Accuracy', STR: 'Graphs/DS', VIT: 'Streak' };
+      const statTips = {
+        INT: 'INT (Intelligence): Auto-calculated from your DP & Math effective ratings.',
+        AGI: 'AGI (Agility): Auto-calculated from your coding execution accuracy & Pattern Sprint streak.',
+        PER: 'PER (Perception): Auto-calculated from your AC/WA precision & Counterexample Hacks.',
+        STR: 'STR (Strength): Auto-calculated from your Graphs, Trees & Data Structures ratings.',
+        VIT: 'VIT (Vitality): Auto-calculated from your Daily Streak, Shadow Army & total solves.'
+      };
+      const statGrads = { INT: 'from-sky-500 to-indigo-500', AGI: 'from-emerald-400 to-teal-500', PER: 'from-amber-400 to-orange-500', STR: 'from-violet-500 to-purple-600', VIT: 'from-pink-500 to-rose-500' };
       document.getElementById('rpg-stats-grid').innerHTML = Object.entries(userState.rpgStats).map(([k, val]) => `
-        <div class="p-2 rounded-xl bg-void-950/90 border border-slate-800 flex flex-col items-center gap-1">
-          <span class="text-[10px] font-mono text-slate-400">${k}</span>
-          <span class="text-sm font-mono font-bold text-white">${val}</span>
-          <button data-stat-up="${k}" ${userState.unspentPts <= 0 ? 'disabled' : ''}
-            class="w-full py-0.5 rounded bg-cyan-400/20 hover:bg-cyan-400/35 disabled:opacity-30 text-cyan-300 font-mono text-xs font-bold transition">+</button>
+        <div class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex flex-col items-center gap-1 cursor-help transition" data-tip="${statTips[k]}">
+          <span class="text-[10px] font-mono text-cyan-200 font-bold">${k}</span>
+          <div class="w-full h-1.5 rounded-full bg-slate-200/80 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r ${statGrads[k]}" style="width:${Math.min(100, val)}%"></div></div>
+          <span class="text-sm font-mono font-extrabold text-white">${val}</span>
+          <span class="text-[9px] text-slate-400 truncate w-full">${statHints[k]}</span>
         </div>
       `).join('');
 
-      // Daily Quest ("Preparation to Become Strong")
+      // Daily Quest ("Preparation to Become Strong") — 100% Auto-Verified
       const dq = userState.dailyQuest;
+      if ((userState.solvedList || []).includes(dq.dailyProblemId)) dq.dailyProblemDone = true;
       const dailyProb = CURATED_PROBLEMS.find(p => `${p.contestId}${p.index}` === dq.dailyProblemId) || CURATED_PROBLEMS[2];
       document.getElementById('dq-streak').textContent = userState.streakDays;
       document.getElementById('streak-shields').textContent = userState.streakShields;
 
       const items = [
-        { key: 'daily', done: dq.dailyProblemDone, title: `Daily Target: ${dailyProb.name} (${dailyProb.rating})`, prog: dq.dailyProblemDone ? '1 / 1' : '0 / 1', actionText: dq.dailyProblemDone ? 'Done' : 'Complete', url: `https://codeforces.com/problemset/problem/${dailyProb.contestId}/${dailyProb.index}` },
-        { key: 'sprints', done: dq.sprintsDone >= 3, title: 'Read-Only Pattern Sprints', prog: `${Math.min(3, dq.sprintsDone)} / 3`, actionText: 'Go to Drills' },
-        { key: 'srs', done: dq.srsDone, title: 'Spaced-Repetition Feynman Check', prog: dq.srsDone ? '1 / 1' : '0 / 1', actionText: 'Go to SRS' },
-        { key: 'hack', done: dq.hackDone, title: 'Counterexample Hack Trial', prog: dq.hackDone ? '1 / 1' : '0 / 1', actionText: 'Go to Hacks' }
+        { key: 'daily', done: dq.dailyProblemDone, title: `Daily Target: ${dailyProb.name} (${dailyProb.rating})`, prog: dq.dailyProblemDone ? 'Verified ✓' : '0 / 1', actionText: 'Solve on CF ↗', url: `https://codeforces.com/problemset/problem/${dailyProb.contestId}/${dailyProb.index}` },
+        { key: 'sprints', done: dq.sprintsDone >= 3, title: 'Read-Only Pattern Sprints', prog: `${Math.min(3, dq.sprintsDone)} / 3`, actionText: 'Open Drills' },
+        { key: 'srs', done: dq.srsDone, title: 'Spaced-Repetition Feynman Check', prog: dq.srsDone ? 'Verified ✓' : '0 / 1', actionText: 'Open SRS' },
+        { key: 'hack', done: dq.hackDone, title: 'Counterexample Hack Trial', prog: dq.hackDone ? 'Verified ✓' : '0 / 1', actionText: 'Open Hacks' }
       ];
 
       document.getElementById('daily-quest-list').innerHTML = items.map(it => `
-        <div class="p-2.5 rounded-xl bg-void-950/90 border ${it.done ? 'border-emerald-500/40' : 'border-slate-800'} flex items-center justify-between gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-white/5 border ${it.done ? 'border-emerald-400/50 bg-emerald-500/10' : 'border-white/15'} flex items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${it.done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-void-850 text-slate-500'}">${it.done ? '✓' : '○'}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${it.done ? 'bg-emerald-400/25 text-emerald-200' : 'bg-white/10 text-slate-400'}">${it.done ? '✓' : '·'}</span>
             <div class="truncate">
-              ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="font-semibold text-white hover:text-cyan-300">${it.title} ↗</a>` : `<span class="font-semibold ${it.done ? 'text-emerald-200 line-through' : 'text-slate-200'}">${it.title}</span>`}
+              ${it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="font-semibold ${it.done ? 'text-emerald-200 line-through' : 'text-white hover:text-cyan-200'}">${it.title} ↗</a>` : `<span class="font-semibold ${it.done ? 'text-emerald-200 line-through' : 'text-slate-100'}">${it.title}</span>`}
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono text-[11px] ${it.done ? 'text-emerald-400' : 'text-cyan-300'}">${it.prog}</span>
-            ${!it.done ? `<button data-dq-act="${it.key}" class="px-2 py-1 rounded-lg bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/35 text-cyan-200 text-[10px] font-bold">${it.actionText}</button>` : ''}
+            <span class="font-mono text-[11px] ${it.done ? 'text-emerald-300 font-bold' : 'text-cyan-200'}">${it.prog}</span>
+            ${!it.done && !it.url ? `<button data-dq-act="${it.key}" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[10px] font-semibold transition">${it.actionText}</button>` : ''}
+            ${!it.done && it.url ? `<a href="${it.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/40 text-cyan-100 text-[10px] font-semibold transition">${it.actionText}</a>` : ''}
           </div>
         </div>
       `).join('');
 
-      const allDone = items.every(i => i.done);
-      const claimBtn = document.getElementById('claim-dq-btn');
-      claimBtn.disabled = !allDone || dq.claimed;
-      document.getElementById('claim-dq-label').textContent = dq.claimed ? 'Daily Reward Claimed ✓' : allDone ? 'Claim +250 XP & +3 Stat Pts!' : 'Complete All 4 to Claim';
+      const completedCount = items.filter(i => i.done).length;
+      document.getElementById('dq-auto-status').textContent = dq.claimed ? 'Daily Quest Cleared ✓ (+250 XP)' : `${completedCount}/4 Auto-Verified`;
 
       // Radar Chart
       const labels = CORE_TAGS.map(t => t === 'constructive algorithms' ? 'constructive' : t);
@@ -1579,10 +1904,10 @@
       const datasets = [{
         label: 'Time-Decayed Skill',
         data: effData,
-        backgroundColor: 'rgba(0, 229, 255, 0.2)',
-        borderColor: '#00e5ff',
+        backgroundColor: 'rgba(0, 122, 255, 0.16)',
+        borderColor: '#007AFF',
         borderWidth: 2,
-        pointBackgroundColor: '#00e5ff'
+        pointBackgroundColor: '#007AFF'
       }];
       if (showDecay) {
         datasets.push({
@@ -1605,13 +1930,13 @@
             r: {
               min: Math.max(800, Math.min(...effData) - 200),
               max: Math.max(...peakData) + 120,
-              grid: { color: 'rgba(148,163,184,0.14)' },
-              angleLines: { color: 'rgba(148,163,184,0.14)' },
-              pointLabels: { color: '#cbd5e1', font: { size: 11 } },
+              grid: { color: runtime.isDarkGlass ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)' },
+              angleLines: { color: runtime.isDarkGlass ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.10)' },
+              pointLabels: { color: runtime.isDarkGlass ? '#cbd5e1' : '#334155', font: { size: 11 } },
               ticks: { display: false }
             }
           },
-          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } }
+          plugins: { legend: { labels: { color: runtime.isDarkGlass ? '#cbd5e1' : '#334155', font: { size: 11 } } } }
         }
       });
 
@@ -1653,7 +1978,7 @@
           labels: ['AC', 'WA', 'TLE', 'RE', 'Other'],
           datasets: [{ data: [v.OK, v.WRONG_ANSWER, v.TIME_LIMIT_EXCEEDED, v.RUNTIME_ERROR, v.OTHER], backgroundColor: ['#34d399', '#fb7185', '#fbbf24', '#a855f7', '#64748b'], borderWidth: 0 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } } }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'right', labels: { color: runtime.isDarkGlass ? '#cbd5e1' : '#334155', boxWidth: 10, font: { size: 11 } } } } }
       });
 
       const waPct = Math.round((v.WRONG_ANSWER / Math.max(1, v.OK + v.WRONG_ANSWER + v.TIME_LIMIT_EXCEEDED)) * 100);
@@ -1841,36 +2166,146 @@
     }
 
     // ==================== PRACTICE, SRS & SHADOW ARMY ====================
+    async function loadLiveCFProblemset() {
+      if (runtime.cfPoolLoaded) return;
+      try {
+        const res = await fetch('https://codeforces.com/api/problemset.problems');
+        const data = await res.json();
+        if (data.status === 'OK' && data.result && data.result.problems) {
+          const statsMap = new Map();
+          (data.result.problemStatistics || []).forEach(st => statsMap.set(`${st.contestId}${st.index}`, st.solvedCount || 0));
+          runtime.liveCFProblems = data.result.problems
+            .filter(p => p.rating && p.contestId >= 1350 && p.tags && p.tags.length > 0 && (statsMap.get(`${p.contestId}${p.index}`) || 0) >= 600)
+            .map(p => ({
+              contestId: p.contestId,
+              index: p.index,
+              name: p.name,
+              rating: p.rating,
+              tags: p.tags,
+              solvedCount: statsMap.get(`${p.contestId}${p.index}`) || 1000,
+              dna: p.tags.slice(0, 2).map(t => t.replace(/\b\w/g, c => c.toUpperCase())).join(' + '),
+              medianMin: Math.max(15, Math.round((p.rating - 600) / 38)),
+              hints: {
+                tag: p.tags.join(', '),
+                proof: `Focus on the core invariant for ${p.tags[0]} under tight constraints.`,
+                examples: `Trace a small N=4 example by hand to see how ${p.tags[0]} simplifies transitions.`,
+                code: `Keep implementation O(N log N) or O(N) using standard ${p.tags[0]} structure.`
+              }
+            }));
+          runtime.cfPoolLoaded = true;
+          const badge = document.getElementById('cf-pool-badge');
+          if (badge) badge.textContent = `${runtime.liveCFProblems.length.toLocaleString()} Live CF Problems`;
+          if (runtime.activeTab === 'practice') renderPractice();
+        }
+      } catch (_) {
+        const badge = document.getElementById('cf-pool-badge');
+        if (badge) badge.textContent = 'Curated Offline Bank';
+      }
+    }
+
+    function scoreProblemForRankGrowth(p, strategy) {
+      const divFreq = { 'dp': 1.35, 'greedy': 1.25, 'binary search': 1.15, 'graphs': 1.15, 'trees': 1.1, 'data structures': 1.2, 'math': 1.15, 'constructive algorithms': 1.1 };
+      const baseTarget = strategy === 'plateau' ? userState.rating + 120
+        : strategy === 'speed' ? Math.max(800, userState.rating - 120)
+        : userState.rating + userState.zpdOffset;
+
+      const diff = Math.abs(p.rating - baseTarget);
+      const zpdScore = Math.exp(-(diff * diff) / (2 * 140 * 140)) * 45;
+
+      let bestTagGap = 0, decayBonus = 0, freqBonus = 0, topTag = p.tags[0];
+      for (const t of p.tags) {
+        const st = userState.tagStats[t];
+        if (st) {
+          const gap = Math.max(0, (userState.rating + 150) - st.eff);
+          if (gap > bestTagGap) { bestTagGap = gap; topTag = t; }
+          decayBonus = Math.max(decayBonus, Math.min(18, st.daysIdle * 0.45));
+        }
+        freqBonus = Math.max(freqBonus, (divFreq[t] || 0.9) * 14);
+      }
+
+      const gapScore = Math.min(35, bestTagGap * (strategy === 'weakest' ? 0.16 : 0.09));
+      const popScore = Math.min(8, Math.log10(Math.max(100, p.solvedCount || 2500)) * 2);
+      const total = Math.min(99, Math.round(zpdScore + gapScore + decayBonus + freqBonus + popScore));
+
+      let role = 'Core ZPD';
+      if (p.rating <= userState.rating - 50) role = 'Warmup / Speed';
+      else if (p.rating >= userState.rating + 150) role = 'Rank Stretch';
+
+      const reason = bestTagGap >= 80
+        ? `Closes ${Math.round(bestTagGap)}pt ${topTag} bottleneck · High Div.2/3 ROI`
+        : decayBonus >= 10
+        ? `Refreshes rusty ${topTag} skill before decay`
+        : `Calibrated to your ${role} band (${p.rating})`;
+
+      return { score: total, role, reason, topTag };
+    }
+
     function renderPractice() {
       const filter = document.getElementById('rec-tag-filter').value;
+      const strategyEl = document.getElementById('rec-strategy-select');
+      const strategy = strategyEl ? strategyEl.value : 'rank_lift';
       const solvedSet = new Set(userState.solvedList || []);
-      const targetRating = userState.rating + userState.zpdOffset;
-      const items = CURATED_PROBLEMS
-        .filter(p => !solvedSet.has(`${p.contestId}${p.index}`))
-        .filter(p => filter === 'all' || p.tags.includes(filter))
-        .sort((a,b) => Math.abs(a.rating - targetRating) - Math.abs(b.rating - targetRating))
-        .slice(0, 6);
 
-      document.getElementById('recommended-list').innerHTML = items.map(p => {
+      const sourcePool = runtime.liveCFProblems.length > 0 ? runtime.liveCFProblems : CURATED_PROBLEMS;
+      const minR = Math.max(800, userState.rating - 250);
+      const maxR = Math.min(3500, userState.rating + 350);
+
+      const candidates = sourcePool
+        .filter(p => !solvedSet.has(`${p.contestId}${p.index}`))
+        .filter(p => p.rating >= minR && p.rating <= maxR)
+        .filter(p => filter === 'all' || p.tags.includes(filter))
+        .map(p => ({ ...p, _meta: scoreProblemForRankGrowth(p, strategy) }))
+        .sort((a, b) => b._meta.score - a._meta.score);
+
+      // For Optimal Rank-Lift Mix, pick a balanced 1 Warmup + 3 Core ZPD + 2 Stretch set
+      let items = [];
+      if (strategy === 'rank_lift' && candidates.length >= 6) {
+        const warmups = candidates.filter(c => c._meta.role === 'Warmup / Speed').slice(0, 1);
+        const cores = candidates.filter(c => c._meta.role === 'Core ZPD').slice(0, 3);
+        const stretches = candidates.filter(c => c._meta.role === 'Rank Stretch').slice(0, 2);
+        items = [...warmups, ...cores, ...stretches];
+        for (const c of candidates) {
+          if (items.length >= 6) break;
+          if (!items.includes(c)) items.push(c);
+        }
+      } else {
+        items = candidates.slice(0, 6);
+      }
+
+      const roleColors = {
+        'Warmup / Speed': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        'Core ZPD': 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+        'Rank Stretch': 'bg-purple-500/15 text-purple-300 border-purple-500/30'
+      };
+
+      document.getElementById('recommended-list').innerHTML = items.length ? items.map(p => {
         const pid = `${p.contestId}${p.index}`;
-        const tag = p.tags[0];
         return `
-          <div class="p-4 rounded-xl bg-void-950/90 border border-slate-800 hover:border-cyan-500/35 transition space-y-2.5">
+          <div class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 hover:border-cyan-500/40 transition space-y-2.5">
             <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-white hover:text-cyan-300 flex items-center gap-1.5">
-                  <span class="font-mono text-cyan-400">${pid}</span> ${p.name} <i data-lucide="external-link" class="w-3 h-3 text-slate-500"></i>
+                  <span class="font-mono text-cyan-400">${pid}</span> <span class="truncate">${p.name}</span> <i data-lucide="external-link" class="w-3 h-3 text-slate-400 shrink-0"></i>
                 </a>
-                <div class="text-[11px] text-slate-400 mt-0.5">DNA: <span class="text-purple-300 font-medium">${p.dna}</span> · Targets <span class="capitalize text-slate-200">${tag}</span></div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${p._meta.reason}</div>
               </div>
-              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-void-900 border border-slate-700 text-amber-300">${p.rating}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${roleColors[p._meta.role]}">${p._meta.role}</span>
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-full bg-void-900 border border-slate-700 text-amber-300">${p.rating}</span>
+              </div>
             </div>
-            <div class="flex justify-end gap-1.5">
-              <button data-rec-hint="${pid}" class="px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-300 text-[11px] font-medium">Socratic Hint</button>
-              <button data-rec-solve="${pid}" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Mark AC (+80 XP)</button>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">${p._meta.score}% Rank-Lift</span>
+                ${p.tags.slice(0, 2).map(t => `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-void-900 text-slate-400 border border-slate-800">${t}</span>`).join('')}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-rec-hint="${pid}" class="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-semibold">Socratic Hint</button>
+                <button data-rec-solve="${pid}" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Mark AC (+80 XP)</button>
+              </div>
             </div>
           </div>`;
-      }).join('');
+      }).join('') : '<div class="text-xs text-slate-400 p-4 text-center">No matching unattempted problems in this filter — try "All Bottleneck Tags".</div>';
 
       document.getElementById('shadow-count').textContent = `${userState.shadowArmy.length} Shadows`;
       document.getElementById('shadow-army-list').innerHTML = userState.shadowArmy.map(s => `
@@ -2005,7 +2440,7 @@
       runtime.charts.roi = new Chart(document.getElementById('roi-chart').getContext('2d'), {
         type: 'bar',
         data: { labels: roiTags.map(x => x.tag), datasets: [{ data: roiTags.map(x => x.roi * 10), backgroundColor: roiTags.map((_, i) => i < 2 ? '#00e5ff' : i < 4 ? '#a855f7' : '#334155'), borderRadius: 6 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#cbd5e1', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } } }, plugins: { legend: { display: false } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: runtime.isDarkGlass ? '#cbd5e1' : '#334155', font: { size: 10 } }, grid: { display: false } }, y: { ticks: { color: runtime.isDarkGlass ? '#94a3b8' : '#475569', font: { size: 10 } }, grid: { color: runtime.isDarkGlass ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)' } } }, plugins: { legend: { display: false } } }
       });
 
       const skipMin = Number(document.getElementById('skip-min-slider').value);
@@ -2021,7 +2456,7 @@
       runtime.charts.chrono = new Chart(document.getElementById('chrono-chart').getContext('2d'), {
         type: 'line',
         data: { labels: ['8 AM', '11 AM', '2 PM', '5 PM', '8 PM', '11 PM', '1 AM'], datasets: [{ data: [72, 81, 76, 69, 78, 54, 41], borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.14)', fill: true, tension: 0.35 }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { display: false } }, y: { min: 30, max: 100, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.1)' } } }, plugins: { legend: { display: false } } }
+        options: { responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { color: runtime.isDarkGlass ? '#94a3b8' : '#475569', font: { size: 10 } }, grid: { display: false } }, y: { min: 30, max: 100, ticks: { color: runtime.isDarkGlass ? '#94a3b8' : '#475569', font: { size: 10 } }, grid: { color: runtime.isDarkGlass ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)' } } }, plugins: { legend: { display: false } } }
       });
 
       const rankObj = getHunterRank(userState.level);
@@ -2095,6 +2530,7 @@
       runtime.activeTab = tabId;
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabId}`));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.mob-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mobTab === tabId));
       if (tabId === 'dashboard') renderDashboard();
       if (tabId === 'arena') renderArena();
       if (tabId === 'practice') renderPractice();
@@ -2123,6 +2559,10 @@
       switchTab(btn.dataset.tab);
       if (window.innerWidth < 768) document.getElementById('nav-bar').classList.add('hidden');
     }));
+    document.querySelectorAll('.mob-tab-btn').forEach(btn => btn.addEventListener('click', () => {
+      switchTab(btn.dataset.mobTab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
     document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('nav-bar').classList.toggle('hidden'));
     document.getElementById('handle-form').addEventListener('submit', (e) => { e.preventDefault(); syncCodeforcesHandle(document.getElementById('handle-input').value); });
     document.getElementById('cloud-auth-btn').addEventListener('click', openCloudPortal);
@@ -2146,35 +2586,31 @@
       });
     });
 
-    // Daily Quest actions & Stat allocation
+    // Daily Quest navigation & automatic Codeforces AC verification
     document.getElementById('daily-quest-list').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dq-act]');
       if (!btn) return;
       const act = btn.dataset.dqAct;
-      if (act === 'daily') {
-        userState.dailyQuest.dailyProblemDone = true;
-        awardXP(90, 'Daily Calibrated Problem cleared!');
-      } else if (act === 'sprints' || act === 'hack') switchTab('drills');
+      if (act === 'sprints' || act === 'hack') switchTab('drills');
       else if (act === 'srs') switchTab('practice');
     });
 
-    document.getElementById('claim-dq-btn').addEventListener('click', () => {
-      if (userState.dailyQuest.claimed) return;
-      userState.dailyQuest.claimed = true;
-      userState.streakDays++;
-      userState.unspentPts += 3;
-      awardXP(250, 'Daily Quest Complete! +3 Stat Points & Streak +1');
-    });
-
-    document.getElementById('rpg-stats-grid').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-stat-up]');
-      if (!btn || userState.unspentPts <= 0) return;
-      const k = btn.dataset.statUp;
-      userState.rpgStats[k]++;
-      userState.unspentPts--;
-      persistState();
-      renderDashboard();
-      showSystemAlert(`Upgraded ${k} to ${userState.rpgStats[k]}!`, 'info');
+    document.getElementById('verify-dq-cf-btn').addEventListener('click', async () => {
+      if (!userState.isLiveCF) {
+        showSystemAlert('Sync your real Codeforces handle in the top bar so the System can verify your AC automatically!', 'info');
+        return;
+      }
+      await syncCodeforcesHandle(userState.handle);
+      if ((userState.solvedList || []).includes(userState.dailyQuest.dailyProblemId)) {
+        if (!userState.dailyQuest.dailyProblemDone) {
+          userState.dailyQuest.dailyProblemDone = true;
+          awardXP(90, 'Daily Target AC verified on Codeforces!');
+        } else {
+          showSystemAlert('Daily Target AC is already verified!', 'success');
+        }
+      } else {
+        showSystemAlert(`No AC found yet for ${userState.dailyQuest.dailyProblemId} on Codeforces.`, 'warn');
+      }
     });
 
     document.getElementById('title-select').addEventListener('change', (e) => {
@@ -2269,10 +2705,11 @@
 
     // Practice tab events
     document.getElementById('rec-tag-filter').addEventListener('change', renderPractice);
+    document.getElementById('rec-strategy-select').addEventListener('change', renderPractice);
     document.getElementById('recommended-list').addEventListener('click', (e) => {
       const h = e.target.closest('[data-rec-hint]');
       const s = e.target.closest('[data-rec-solve]');
-      if (h) { const p = CURATED_PROBLEMS.find(x => `${x.contestId}${x.index}` === h.dataset.recHint); if (p) openZenReader({ ...p, slot: 'Q' }); }
+      if (h) { const p = runtime.liveCFProblems.find(x => `${x.contestId}${x.index}` === h.dataset.recHint) || CURATED_PROBLEMS.find(x => `${x.contestId}${x.index}` === h.dataset.recHint); if (p) openZenReader({ ...p, slot: 'Q' }); }
       else if (s) {
         const pid = s.dataset.recSolve;
         if (!userState.solvedList.includes(pid)) userState.solvedList.push(pid);
@@ -2548,11 +2985,129 @@
     document.getElementById('duel-create-btn').addEventListener('click', createDuelRoom);
     document.getElementById('duel-join-btn').addEventListener('click', joinDuelRoom);
 
+    // ==================== LIQUID GLASS SMART TOOLTIPS & NEW-USER GUIDE ====================
+    const tipEl = document.getElementById('glass-tooltip');
+    let activeTipTarget = null;
+
+    function positionTooltip(target) {
+      const rect = target.getBoundingClientRect();
+      const tipW = tipEl.offsetWidth || 220;
+      const tipH = tipEl.offsetHeight || 48;
+      let left = rect.left + rect.width / 2 - tipW / 2;
+      left = Math.max(10, Math.min(window.innerWidth - tipW - 10, left));
+      let top = rect.bottom + 10;
+      if (top + tipH > window.innerHeight - 10) top = rect.top - tipH - 10;
+      tipEl.style.left = `${left}px`;
+      tipEl.style.top = `${Math.max(10, top)}px`;
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      activeTipTarget = el;
+      tipEl.textContent = el.dataset.tip;
+      tipEl.classList.add('visible');
+      positionTooltip(el);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (!activeTipTarget) return;
+      if (!e.relatedTarget || !activeTipTarget.contains(e.relatedTarget)) {
+        tipEl.classList.remove('visible');
+        activeTipTarget = null;
+      }
+    });
+
+    document.addEventListener('focusin', (e) => {
+      const el = e.target.closest('[data-tip]');
+      if (!el) return;
+      activeTipTarget = el;
+      tipEl.textContent = el.dataset.tip;
+      tipEl.classList.add('visible');
+      positionTooltip(el);
+    });
+
+    document.addEventListener('focusout', () => {
+      tipEl.classList.remove('visible');
+      activeTipTarget = null;
+    });
+
+    function openGuideModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-300">WELCOME TO CF ASCEND</span>
+            <h3 class="text-lg font-extrabold text-white mt-0.5">How Everything Works (30-Second Guide)</h3>
+          </div>
+          <button onclick="closeModal()" class="p-1.5 rounded-full bg-white/10 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-4">
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
+            <div class="font-bold text-cyan-200 mb-1">1. Hunter Status (Home)</div>
+            <p class="text-slate-300">Sync your Codeforces handle in the top bar. Your <strong>Daily Quest</strong>, <strong>5 RPG Attributes</strong>, and <strong>Skill Radar</strong> update automatically from your real submissions.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
+            <div class="font-bold text-purple-200 mb-1">2. Dungeon Gates (Contests &amp; 1v1)</div>
+            <p class="text-slate-300">Pick a Blue Gate (Div.2), Red Gate (weak tags), or <strong>1v1 Hunter Duel</strong> to race a friend online with a shareable <code>GATE-XXXX</code> room code.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
+            <div class="font-bold text-emerald-200 mb-1">3. Queue, SRS &amp; Shadows</div>
+            <p class="text-slate-300">Solve calibrated problems picked for your rating gap, lock in tough ideas via <strong>Feynman Explain-Back</strong>, and collect conquered bosses in your <strong>Shadow Army</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
+            <div class="font-bold text-amber-200 mb-1">4. Trials, Guild &amp; Visualizer</div>
+            <p class="text-slate-300">Train fast pattern recognition in 60s sprints, break buggy code in Hack Trials, climb the <strong>Guild Leaderboard</strong>, and trace graphs live in the Visualizer.</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-white/15 text-xs">
+          <span class="text-slate-400">Tip: Hover over any tab, mode, or stat anytime to see what it does.</span>
+          <button onclick="closeModal()" class="px-4 py-1.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold">Start Training</button>
+        </div>
+      `);
+    }
+
+    document.getElementById('guide-btn').addEventListener('click', openGuideModal);
+    document.getElementById('dismiss-onboarding-btn').addEventListener('click', () => {
+      document.getElementById('onboarding-banner').classList.add('hidden');
+      try { localStorage.setItem('cf_ascend_hide_onboard', '1'); } catch (_) {}
+    });
+    try {
+      if (localStorage.getItem('cf_ascend_hide_onboard') === '1') {
+        document.getElementById('onboarding-banner').classList.add('hidden');
+      }
+    } catch (_) {}
+
+    // ==================== LIGHT / DARK LIQUID GLASS THEME ====================
+    function applyGlassTheme(isDark) {
+      runtime.isDarkGlass = isDark;
+      document.documentElement.classList.toggle('dark-glass', isDark);
+      const label = document.getElementById('theme-label');
+      const icon = document.getElementById('theme-icon');
+      if (label) label.textContent = isDark ? 'Light' : 'Dark';
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      try { localStorage.setItem('cf_ascend_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      renderDashboard();
+      if (runtime.activeTab === 'analytics') renderAnalytics();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+      applyGlassTheme(!runtime.isDarkGlass);
+    });
+
     // ==================== BOOTSTRAP ====================
     loadAllLocalState();
+    try {
+      if (localStorage.getItem('cf_ascend_theme') === 'dark') {
+        runtime.isDarkGlass = true;
+        document.documentElement.classList.add('dark-glass');
+      }
+    } catch (_) {}
     generateMashup();
     fetchGuildLeaderboard();
+    loadLiveCFProblemset();
     renderAll();
+    applyGlassTheme(runtime.isDarkGlass);
     initSupabaseClient();
   </script>
 </body>
