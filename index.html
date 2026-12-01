@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#eef3ff" />
   <link rel="manifest" href="manifest.json" />
-  <title>CF Ascend: The System — Solo Leveling Codeforces Trainer</title>
+  <title>CF Ascend — Adaptive Codeforces Practice & Contest Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -293,6 +293,58 @@
     <div id="modal-content" class="sys-panel rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 shadow-2xl border border-cyan-400/35"></div>
   </div>
 
+  <!-- SOLO LEVELING PENALTY ZONE HARD LOCKOUT OVERLAY -->
+  <div id="penalty-overlay" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-rose-950/75 backdrop-blur-2xl">
+    <div class="sys-panel rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 border-2 border-rose-500/70 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-extrabold tracking-widest uppercase">MISSED DAY · RECOVERY LOCK</span>
+          <h2 class="text-xl font-extrabold text-white mt-1.5">Streak Broken — Complete Recovery Tasks</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Contests and practice tabs are temporarily locked after a missed day. Complete these 3 short recovery tasks to unlock.</p>
+        </div>
+      </div>
+
+      <!-- Penalty Progress -->
+      <div class="space-y-1">
+        <div class="flex justify-between text-xs font-mono">
+          <span class="text-rose-300 font-bold">Recovery Progress</span>
+          <span id="penalty-prog-text" class="text-white font-bold">0 / 3 Cleared</span>
+        </div>
+        <div class="h-2 rounded-full bg-void-950 overflow-hidden">
+          <div id="penalty-prog-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Task 1: Quick Pattern Recognition -->
+      <div id="pen-task-1" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs"></div>
+
+      <!-- Task 2: Quick Counterexample Hack -->
+      <div id="pen-task-2" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs"></div>
+
+      <!-- Task 3: Accountability Reflection -->
+      <div id="pen-task-3" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-white">3. Accountability Commitment</span>
+          <span id="pen-t3-status" class="font-mono text-[10px] text-rose-300">Required</span>
+        </div>
+        <p class="text-slate-400">Write one specific thing you will focus on in today's session (min 10 chars):</p>
+        <div class="flex gap-2">
+          <input id="pen-commit-input" type="text" placeholder="e.g. Solve 1 DP problem before 9 PM..." class="flex-1 px-3 py-1.5 text-xs rounded-xl bg-void-900 border border-slate-700 text-white" />
+          <button id="pen-commit-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500 text-white font-bold text-xs">Lock In</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button id="pen-shield-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-void-900 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+          Use 1 Streak Shield (<span id="pen-shield-cnt">2</span> left)
+        </button>
+        <button id="pen-escape-btn" type="button" disabled class="px-5 py-2 rounded-full bg-emerald-400 disabled:opacity-35 text-void-950 font-extrabold text-xs transition">
+          Unlock Dashboard ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Top System Header -->
   <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-void-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -304,10 +356,10 @@
         <div>
           <div class="flex items-center gap-1.5">
             <span class="font-extrabold text-base tracking-tight text-white sys-glow-text">CF ASCEND</span>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">SYSTEM</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-cyan-400/15 text-cyan-300 border border-cyan-400/40">PRO</span>
           </div>
           <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
-            <span id="hdr-rank-badge" class="text-cyan-300 font-bold">B-RANK HUNTER</span>
+            <span id="hdr-rank-badge" class="text-cyan-300 font-bold">LEVEL 12</span>
             <span>·</span>
             <span id="hdr-lvl-text">LV. 12</span>
             <div class="w-16 h-1.5 rounded-full bg-void-800 overflow-hidden hidden sm:block">
@@ -350,12 +402,12 @@
         <button id="cloud-auth-btn" type="button" data-tip="Sign in or create a free cloud account to sync your progress across devices & join the Guild Leaderboard."
           class="px-3 py-1.5 rounded-full bg-void-900 hover:bg-void-800 border border-purple-400/40 text-xs font-medium text-purple-100 flex items-center gap-1.5 transition">
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="cloud-btn-label" class="hidden sm:inline">Cloud / Hunters</span>
+          <span id="cloud-btn-label" class="hidden sm:inline">Account</span>
         </button>
         <button id="team-mode-btn" type="button" data-tip="ICPC Team Mode: combine 3 Codeforces handles into one shared team skill radar."
           class="px-2.5 py-1.5 text-xs font-medium rounded-full bg-void-900 hover:bg-void-800 text-slate-200 border border-white/20 transition hidden lg:flex items-center gap-1">
           <i data-lucide="users" class="w-3.5 h-3.5 text-cyan-300"></i>
-          <span>Party</span>
+          <span>Team</span>
         </button>
         <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded-lg bg-void-900 border border-slate-800 text-slate-300" aria-label="Menu">
           <i data-lucide="menu" class="w-5 h-5"></i>
@@ -367,22 +419,22 @@
     <div id="nav-bar" class="hidden md:block border-t border-cyan-500/15 bg-void-950/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap md:flex-nowrap items-center gap-1.5 overflow-x-auto scrollbar-thin">
         <button data-tab="dashboard" data-tip="Home base: your auto-verified Daily Quest, live RPG stats, skill radar, and weak-tag diagnosis." class="nav-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Hunter Status
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i> Dashboard
         </button>
-        <button data-tab="arena" data-tip="Timed ThemeCP-style mashup contests, Roguelike Survival, and live online 1v1 Hunter Duels." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="swords" class="w-3.5 h-3.5"></i> Dungeon Gates
+        <button data-tab="arena" data-tip="Timed ThemeCP-style mashup contests, Roguelike Survival, and live online Live 1v1 Matchs." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="swords" class="w-3.5 h-3.5"></i> Virtual Contests
         </button>
         <button data-tab="practice" data-tip="Personalized next-problem recommendations, Spaced-Repetition reviews, and your conquered Shadow Army." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="ghost" class="w-3.5 h-3.5"></i> Queue, SRS &amp; Shadows
+          <i data-lucide="ghost" class="w-3.5 h-3.5"></i> Practice &amp; Review
         </button>
         <button data-tab="drills" data-tip="60-second read-only Pattern Sprints, Counterexample Hack puzzles, and the visual Algorithmic Skill Tree." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> Trials &amp; Skill Tree
+          <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i> Drills &amp; Roadmap
         </button>
         <button data-tab="analytics" data-tip="Multi-user Guild Leaderboard, Rating-ROI What-If simulator, contest skip-policy lab, and SVG profile card." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Guild &amp; ROI Lab
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Leaderboard &amp; ROI
         </button>
         <button data-tab="studio" data-tip="Interactive Graph/Tree BFS visualizer, searchable Mistake Journal, and personal Pattern Lexicon." class="nav-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-transparent text-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Visualizer &amp; Journal
+          <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Tools &amp; Journal
         </button>
       </div>
     </div>
@@ -392,7 +444,7 @@
     <!-- Live Sync / System Banner -->
     <div id="sync-banner" class="hidden rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border"></div>
 
-    <!-- ==================== TAB 1: HUNTER STATUS & DAILY QUEST ==================== -->
+    <!-- ==================== TAB 1: HUNTER STATUS & DAILY GOALS ==================== -->
     <section id="tab-dashboard" class="tab-panel space-y-6">
       <!-- New-User Quick Start Banner (Dismissible) -->
       <div id="onboarding-banner" class="sys-panel rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4 border-cyan-300/35">
@@ -411,13 +463,13 @@
 
       <!-- Solo Leveling Daily Quest + RPG Hunter Status Window -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Daily Quest: Preparation to Become Strong -->
+        <!-- Daily Quest: Daily Study Checklist -->
         <div class="sys-panel rounded-2xl p-5 lg:col-span-7 flex flex-col justify-between gap-4 border-cyan-400/35">
           <div>
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] font-bold tracking-widest uppercase">DAILY QUEST</span>
-                <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Preparation to Become Strong</h2>
+                <span class="px-2 py-0.5 rounded bg-cyan-400/15 border border-cyan-400/40 text-cyan-300 font-mono text-[10px] font-bold tracking-widest uppercase">DAILY GOALS</span>
+                <h2 class="text-sm sm:text-base font-extrabold text-white tracking-tight">Daily Study Checklist</h2>
               </div>
               <div class="flex items-center gap-2 text-xs font-mono">
                 <span class="text-amber-300 flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5"></i> <strong id="dq-streak">6</strong>d</span>
@@ -432,11 +484,14 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/15">
-            <div class="flex items-center gap-2 text-[11px] text-slate-300">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i>
-              <span>Streak Shields: <strong id="streak-shields" class="text-emerald-300 font-mono">2</strong></span>
+              <span>Shields: <strong id="streak-shields" class="text-emerald-300 font-mono">2</strong></span>
               <span class="text-white/25">|</span>
-              <span id="dq-auto-status" class="font-mono text-cyan-200">Auto-Tracking Active</span>
+              <span id="streak-mult-badge" class="font-mono font-bold text-amber-300" data-tip="Consecutive daily streaks multiply all XP you earn (up to 2.0× XP)!">1.25× XP</span>
+              <span class="text-white/25">|</span>
+              <span id="dq-auto-status" class="font-mono text-cyan-200">Auto-Tracking</span>
+              <button id="trigger-penalty-demo-btn" type="button" data-tip="Preview the Solo Leveling Penalty Zone lockout triggered whenever you miss a full day." class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[10px] font-bold transition">Test Recovery Lock</button>
             </div>
             <button id="verify-dq-cf-btn" type="button" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition flex items-center gap-1.5">
               <i data-lucide="radar" class="w-3.5 h-3.5 text-cyan-300"></i> <span>Auto-Check CF AC</span>
@@ -467,7 +522,7 @@
                   </div>
                 </div>
                 <div class="min-w-0">
-                  <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300 font-bold">HUNTER PROFILE</span>
+                  <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300 font-bold">PROFILE &amp; PROGRESS</span>
                   <div class="flex items-center gap-2 mt-0.5 flex-wrap">
                     <h2 id="status-handle" class="text-lg font-extrabold text-white font-mono truncate">demo_expert</h2>
                     <span id="status-rank-pill" class="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 font-mono text-[10px] font-bold">B-RANK</span>
@@ -489,7 +544,7 @@
 
             <!-- Equipable Title -->
             <div class="flex items-center justify-between gap-2 mb-3 text-xs">
-              <span class="text-slate-400">Equipped Title:</span>
+              <span class="text-slate-400">Badge:</span>
               <select id="title-select" class="bg-void-950 border border-purple-500/35 rounded-lg px-2 py-1 text-xs text-purple-200 font-semibold focus:outline-none"></select>
             </div>
 
@@ -516,6 +571,63 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Habit Momentum, Measurable Growth Proof & Daily Flash Recall -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-300 font-bold">HABIT &amp; MEASURABLE RESULTS</span>
+              <h2 class="text-sm font-bold text-white mt-0.5">Weekly Study Momentum &amp; Next Rank Countdown</h2>
+            </div>
+            <span id="next-rank-countdown" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">258 pts to Candidate Master</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-2xl bg-void-950/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Weekly Solve Goal</div>
+              <div id="weekly-goal-text" class="text-base font-mono font-extrabold text-white mt-0.5">9 / 14 solves</div>
+              <div class="h-1.5 rounded-full bg-slate-200/80 overflow-hidden mt-1.5"><div id="weekly-goal-bar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400" style="width: 64%"></div></div>
+            </div>
+            <div class="p-3 rounded-2xl bg-void-950/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Growth Since Day 1</div>
+              <div id="baseline-growth-text" class="text-base font-mono font-extrabold text-emerald-300 mt-0.5">+142 rating</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tracked from baseline</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-void-950/90 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Active XP Multiplier</div>
+              <div id="habit-mult-text" class="text-base font-mono font-extrabold text-amber-300 mt-0.5">1.25× XP</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Hit 7d for 1.5× · 14d for 2×</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-mono uppercase tracking-widest text-amber-300 font-bold">DAILY FLASH RECALL</span>
+              <button id="next-recall-btn" type="button" class="text-[11px] font-semibold text-cyan-300 hover:underline">Next Rule →</button>
+            </div>
+            <h2 class="text-sm font-bold text-white mb-2">Remember Before You Code</h2>
+            <div id="flash-recall-card" class="p-3.5 rounded-2xl bg-void-950/90 border border-amber-500/30 text-xs text-slate-200 leading-relaxed"></div>
+          </div>
+          <div class="text-[11px] text-slate-400">Auto-surfaces your own Mistake Journal lessons daily so you never repeat the same WA twice.</div>
+        </div>
+      </div>
+
+      <!-- Live Upcoming Codeforces Contests + 1-Click Pre-Contest Ritual -->
+      <div class="sys-panel rounded-2xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-300 font-bold">LIVE CONTEST RADAR</span>
+            <h2 class="text-sm font-bold text-white mt-0.5">Upcoming Codeforces Rounds &amp; Pre-Contest Ritual</h2>
+          </div>
+          <button id="pre-contest-ritual-btn" type="button" data-tip="Starts a 20-min easy warmup + shows your top 3 Mistake Journal reminders so you enter rated rounds warm."
+            class="px-4 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
+            <i data-lucide="rocket" class="w-3.5 h-3.5"></i> Launch Pre-Contest Ritual
+          </button>
+        </div>
+        <div id="upcoming-contests-list" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
       </div>
 
       <!-- Skill Vector Radar + Observation vs Execution -->
@@ -605,6 +717,20 @@
             <canvas id="verdict-chart"></canvas>
           </div>
           <div id="forensics-insight" class="mt-3 text-xs text-slate-300 bg-void-950/90 rounded-lg p-2.5 border border-slate-800"></div>
+          <div class="mt-3 pt-3 border-t border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-white">Why I Stalled (Root Cause)</span>
+              <span id="top-stall-badge" class="font-mono text-rose-300 font-semibold">Missed Observation</span>
+            </div>
+            <div class="flex flex-wrap gap-1" id="stall-tag-buttons">
+              <button data-stall="Unknown Technique" type="button" class="px-2 py-0.5 rounded-full bg-void-950 border border-slate-700 text-[10px] text-slate-300 hover:border-cyan-400">+ Technique</button>
+              <button data-stall="Missed Observation" type="button" class="px-2 py-0.5 rounded-full bg-void-950 border border-slate-700 text-[10px] text-slate-300 hover:border-purple-400">+ Observation</button>
+              <button data-stall="Impl Bug" type="button" class="px-2 py-0.5 rounded-full bg-void-950 border border-slate-700 text-[10px] text-slate-300 hover:border-amber-400">+ Impl Bug</button>
+              <button data-stall="Edge Case" type="button" class="px-2 py-0.5 rounded-full bg-void-950 border border-slate-700 text-[10px] text-slate-300 hover:border-rose-400">+ Edge Case</button>
+              <button data-stall="Time Pressure" type="button" class="px-2 py-0.5 rounded-full bg-void-950 border border-slate-700 text-[10px] text-slate-300 hover:border-emerald-400">+ Time</button>
+            </div>
+            <div id="stall-prescription" class="text-[11px] text-slate-400"></div>
+          </div>
         </div>
 
         <div class="sys-panel rounded-2xl p-5 lg:col-span-4 flex flex-col justify-between gap-3">
@@ -617,7 +743,7 @@
             <div id="lang-pitfalls" class="space-y-2 text-xs"></div>
           </div>
           <button id="open-micro-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition flex items-center justify-center gap-1.5">
-            <i data-lucide="timer" class="w-3.5 h-3.5"></i> Launch 15-Min Instant Dungeon
+            <i data-lucide="timer" class="w-3.5 h-3.5"></i> Launch 15-Min 20m Warmup
           </button>
         </div>
 
@@ -632,7 +758,7 @@
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[11px] text-slate-400">
             <span>Tilt Guard: <strong class="text-emerald-400">Optimal</strong></span>
-            <button id="goto-arena-cta" type="button" class="text-cyan-400 hover:text-cyan-300 font-bold">Enter Dungeon Gate →</button>
+            <button id="goto-arena-cta" type="button" class="text-cyan-400 hover:text-cyan-300 font-bold">Start Virtual Contest →</button>
           </div>
         </div>
       </div>
@@ -644,9 +770,9 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-              <i data-lucide="swords" class="w-4 h-4 text-cyan-400"></i> Dungeon Gates (Adaptive Mashup Arena)
+              <i data-lucide="swords" class="w-4 h-4 text-cyan-400"></i> Virtual Contests (Adaptive Mashup Arena)
             </h2>
-            <p class="text-xs text-slate-400">Clear calibrated gates to earn XP, upgrade your Ascend Ladder, and extract Shadow soldiers</p>
+            <p class="text-xs text-slate-400">Practice calibrated timed contests matched to your rating and weak topics</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-void-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
@@ -655,7 +781,7 @@
             </label>
             <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-void-950 px-2.5 py-1.5 rounded-lg border border-slate-800 cursor-pointer">
               <input id="ghost-race-toggle" type="checkbox" checked class="rounded text-purple-400 bg-void-950 border-slate-700" />
-              <span>Shadow Ghost</span>
+              <span>Pace Ghost</span>
             </label>
             <button id="focus-noise-btn" type="button" data-tip="Procedural ambient rain / brown-noise generator to lock into deep contest focus."
               class="px-2.5 py-1.5 rounded-full bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-slate-200 flex items-center gap-1.5 transition">
@@ -669,27 +795,27 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="mashup-modes">
           <button data-mode="balanced" data-tip="Standard 2-hour, 4-problem virtual contest mirroring a real Codeforces Div.2/Div.3 round." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-cyan-500/15 border-cyan-400/50 text-cyan-100">
-            <div class="text-xs font-bold">Blue Gate (Div.2)</div>
+            <div class="text-xs font-bold">Balanced (Div.2)</div>
             <div class="text-[10px] text-slate-300/80">120m · Balanced</div>
           </button>
           <button data-mode="weakness" data-tip="Biases slots toward your 3 weakest algorithmic tags from your radar. Awards 1.5× XP!" class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-rose-400/50">
-            <div class="text-xs font-bold text-rose-300">Red Gate (Weak)</div>
+            <div class="text-xs font-bold text-rose-300">Weak Topics</div>
             <div class="text-[10px] text-slate-300/80">1.5× XP · Low tags</div>
           </button>
           <button data-mode="speed" data-tip="60-minute sprint of slightly easier problems to sharpen fast, bug-free implementation speed." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-white/30">
-            <div class="text-xs font-bold">Speed Dungeon</div>
+            <div class="text-xs font-bold">Speed Drill</div>
             <div class="text-[10px] text-slate-300/80">60m · AGI drill</div>
           </button>
           <button data-mode="survival" data-tip="Roguelike mode: start with 3 lives. Every AC adds +10 min, WAs burn 3 min, skips cost a life." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-amber-400/50">
-            <div class="text-xs font-bold text-amber-300">Demon Castle</div>
+            <div class="text-xs font-bold text-amber-300">Survival Mode</div>
             <div class="text-[10px] text-slate-300/80">3 lives · Survival</div>
           </button>
           <button data-mode="warmup" data-tip="20-minute 2-problem micro-warmup designed right before an official Codeforces contest." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-white/30">
-            <div class="text-xs font-bold">Instant Dungeon</div>
+            <div class="text-xs font-bold">20m Warmup</div>
             <div class="text-[10px] text-slate-300/80">20m · 2 probs</div>
           </button>
           <button data-mode="duel" data-tip="Live online 1v1 duel! Create a GATE-XXXX room code and share it with a friend for real-time Lockout racing." class="mode-btn px-3 py-2.5 rounded-xl border text-left transition bg-void-950 border-white/15 text-slate-200 hover:border-purple-400/50">
-            <div class="text-xs font-bold text-purple-300">1v1 Hunter Duel</div>
+            <div class="text-xs font-bold text-purple-300">Live 1v1 Match</div>
             <div class="text-[10px] text-slate-300/80">Live Online Room</div>
           </button>
         </div>
@@ -731,14 +857,18 @@
               <div class="text-[10px] uppercase tracking-wider text-slate-400">HP</div>
               <div id="survival-lives" class="text-lg font-mono text-rose-400">♥♥♥</div>
             </div>
+            <div id="zero-wa-wrap" class="hidden">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Zero-WA Shield</div>
+              <div id="zero-wa-status" class="text-xs font-mono font-bold text-emerald-300">INTACT (+150 XP)</div>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="generate-mashup-btn" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
-              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Open New Gate
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> New Problem Set
             </button>
             <button id="start-pause-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
-              <i data-lucide="play" class="w-3.5 h-3.5"></i> Enter Gate
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Start Contest
             </button>
             <button id="poll-cf-btn" type="button" class="px-3 py-2 rounded-xl bg-void-900 hover:bg-void-800 border border-slate-700 text-slate-200 font-medium text-xs transition flex items-center gap-1.5">
               <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-400"></i> Poll CF
@@ -752,11 +882,60 @@
 
       <div id="arena-problems" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
+      <!-- 4-Phase Time-Split Stopwatch (Read -> Idea -> Code -> Debug) -->
+      <div class="sys-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="timer" class="w-4 h-4 text-cyan-400"></i> 4-Phase Time-Split Stopwatch (Pinpoint Your Time Leak)
+            </h3>
+            <p class="text-[11px] text-slate-400">Tap the phase you're in while solving — reveals whether Read, Idea, Code, or Debug eats your contest clock</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" id="phase-buttons">
+            <button data-phase="read" type="button" class="phase-btn px-3 py-1 rounded-full text-xs font-bold bg-cyan-400 text-void-950">Read</button>
+            <button data-phase="idea" type="button" class="phase-btn px-3 py-1 rounded-full text-xs font-semibold bg-void-950 border border-slate-700 text-slate-300">Idea</button>
+            <button data-phase="code" type="button" class="phase-btn px-3 py-1 rounded-full text-xs font-semibold bg-void-950 border border-slate-700 text-slate-300">Code</button>
+            <button data-phase="debug" type="button" class="phase-btn px-3 py-1 rounded-full text-xs font-semibold bg-void-950 border border-slate-700 text-slate-300">Debug</button>
+            <button id="phase-reset-btn" type="button" class="px-2.5 py-1 rounded-full text-[11px] bg-void-900 border border-slate-700 text-slate-400">Reset</button>
+          </div>
+        </div>
+        <div id="phase-bars" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"></div>
+      </div>
+
+      <!-- Rank-Up Promotion Exams -->
+      <div class="sys-panel-monarch rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300 font-bold">PROMOTION EXAMS</span>
+            <h3 class="text-sm font-bold text-white">Official Rank-Up Gatekeeper Mock Exams</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Pass strict time + WA limits to prove rank readiness (+300 XP)</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs" id="promo-exams-grid">
+          <button data-promo="pupil" type="button" class="p-3 rounded-2xl bg-void-950/90 hover:border-emerald-400 border border-slate-800 text-left transition">
+            <div class="font-bold text-emerald-300">Pupil Exam (1200)</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">3/4 probs (900–1200) · 90m · ≤2 WA</div>
+          </button>
+          <button data-promo="specialist" type="button" class="p-3 rounded-2xl bg-void-950/90 hover:border-cyan-400 border border-slate-800 text-left transition">
+            <div class="font-bold text-cyan-300">Specialist Exam (1400)</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">3/4 probs (1100–1400) · 100m · ≤2 WA</div>
+          </button>
+          <button data-promo="expert" type="button" class="p-3 rounded-2xl bg-void-950/90 hover:border-blue-400 border border-slate-800 text-left transition">
+            <div class="font-bold text-sky-400">Expert Exam (1600)</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">3/4 probs (1300–1700) · 105m · ≤2 WA</div>
+          </button>
+          <button data-promo="cm" type="button" class="p-3 rounded-2xl bg-void-950/90 hover:border-purple-400 border border-slate-800 text-left transition">
+            <div class="font-bold text-purple-300">CM Exam (1900)</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">3/4 probs (1600–2000) · 120m · ≤2 WA</div>
+          </button>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="sys-panel rounded-2xl p-4 lg:col-span-7">
           <div class="flex items-center justify-between mb-2">
             <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="ghost" class="w-4 h-4 text-purple-400"></i> Shadow Ghost Pacing Splits
+              <i data-lucide="ghost" class="w-4 h-4 text-purple-400"></i> Pace Comparison Splits
             </h3>
             <span class="text-[11px] text-slate-400 font-mono">Ghost: Past Best (Perf 1790)</span>
           </div>
@@ -807,18 +986,49 @@
             </div>
             <div id="recommended-list" class="space-y-3"></div>
           </div>
+
+          <!-- Zero-Guesswork Progressive Topic Bootcamps (1000 -> 1900) -->
+          <div class="sys-panel rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                  <i data-lucide="graduation-cap" class="w-4 h-4 text-cyan-400"></i> Progressive Topic Bootcamps (1000 → 1900)
+                </h2>
+                <p class="text-xs text-slate-400">Structured 5-problem mastery ladders — auto-checked against your solved history</p>
+              </div>
+              <div class="flex flex-wrap gap-1" id="bootcamp-tabs">
+                <button data-bc="greedy" type="button" class="bc-tab px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-400 text-void-950">Greedy</button>
+                <button data-bc="bs" type="button" class="bc-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-void-950 border border-slate-700 text-slate-300">Binary Search</button>
+                <button data-bc="dp" type="button" class="bc-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-void-950 border border-slate-700 text-slate-300">Core DP</button>
+                <button data-bc="graphs" type="button" class="bc-tab px-2.5 py-1 rounded-full text-[11px] font-semibold bg-void-950 border border-slate-700 text-slate-300">Graphs &amp; Trees</button>
+              </div>
+            </div>
+            <div id="bootcamp-list" class="space-y-2"></div>
+          </div>
         </div>
 
         <div class="lg:col-span-5 space-y-4">
+          <!-- Real Contest Upsolve Debt Queue -->
+          <div class="sys-panel rounded-2xl p-5 border-rose-500/30">
+            <div class="flex items-center justify-between mb-1">
+              <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400"></i> Contest Upsolve Debt (+110 XP)
+              </h2>
+              <span id="debt-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300">3 due</span>
+            </div>
+            <p class="text-xs text-slate-400 mb-3">First unsolved problems from your recent rated Codeforces rounds — highest ROI for fast rating growth</p>
+            <div id="upsolve-debt-list" class="space-y-2"></div>
+          </div>
+
           <!-- Shadow Army Showcase -->
           <div class="sys-panel-monarch rounded-2xl p-5">
             <div class="flex items-center justify-between mb-1">
               <h2 class="text-sm font-extrabold text-purple-200 flex items-center gap-1.5">
-                <i data-lucide="flame" class="w-4 h-4 text-purple-400"></i> Shadow Army ("ARISE!")
+                <i data-lucide="flame" class="w-4 h-4 text-purple-400"></i> Conquered Milestones
               </h2>
               <span id="shadow-count" class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-200">2 Shadows</span>
             </div>
-            <p class="text-xs text-slate-400 mb-3">Conquered Nemesis &amp; high-rating problems extracted into your permanent command</p>
+            <p class="text-xs text-slate-400 mb-3">Your highest-rated and hardest solved problems</p>
             <div id="shadow-army-list" class="space-y-2"></div>
           </div>
 
@@ -837,9 +1047,9 @@
           <!-- Nemesis Rematches -->
           <div class="sys-panel rounded-2xl p-5">
             <h2 class="text-sm font-bold text-white flex items-center gap-1.5 mb-1">
-              <i data-lucide="skull" class="w-4 h-4 text-rose-400"></i> Nemesis Boss Rematches
+              <i data-lucide="skull" class="w-4 h-4 text-rose-400"></i> Hardest Unsolved Rematches
             </h2>
-            <p class="text-xs text-slate-400 mb-3">Defeat past streak-breakers to extract them into your Shadow Army</p>
+            <p class="text-xs text-slate-400 mb-3">Retry difficult problems that previously hurt your contest rank</p>
             <div id="nemesis-list" class="space-y-2"></div>
           </div>
         </div>
@@ -907,13 +1117,61 @@
         <div id="cloze-container" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"></div>
       </div>
 
+      <!-- Timed Template Speed-Coding Arena + Mental Dry-Run Boundary Trace Drills -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="keyboard" class="w-4 h-4 text-cyan-400"></i> Template Speed-Coding Arena (+40 XP)
+              </h2>
+              <p class="text-xs text-slate-400">Type core CP templates bug-free against the clock to build muscle memory</p>
+            </div>
+            <select id="speed-tpl-select" class="bg-void-950 border border-slate-700 rounded-full px-3 py-1 text-xs text-slate-200 font-semibold">
+              <option value="dsu">DSU (Union-Find)</option>
+              <option value="bit">Fenwick Tree (BIT)</option>
+              <option value="modpow">Binary Exponentiation</option>
+              <option value="bs">Binary Search Template</option>
+            </select>
+          </div>
+          <pre id="speed-tpl-target" class="p-3 rounded-2xl font-mono text-[11px] overflow-x-auto select-none"></pre>
+          <textarea id="speed-tpl-input" rows="4" placeholder="Start typing the exact template above — timer starts on your first keystroke..." class="w-full rounded-2xl bg-void-950 border border-slate-700 p-3 font-mono text-xs text-white focus:outline-none"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div class="flex items-center gap-3">
+              <span class="text-cyan-300">Time: <strong id="speed-tpl-time">0.0s</strong></span>
+              <span class="text-emerald-300">Accuracy: <strong id="speed-tpl-acc">100%</strong></span>
+              <span class="text-amber-300">Best: <strong id="speed-tpl-best">--</strong></span>
+            </div>
+            <button id="speed-tpl-reset" type="button" class="px-3 py-1 rounded-full bg-void-900 border border-slate-700 text-slate-300 text-xs font-sans font-semibold">Reset</button>
+          </div>
+        </div>
+
+        <div class="sys-panel rounded-2xl p-5 lg:col-span-5 flex flex-col justify-between gap-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i> Mental Dry-Run Trace (+35 XP)
+              </h2>
+              <span id="dryrun-score" class="text-xs font-mono text-emerald-300 font-bold">0 / 4</span>
+            </div>
+            <p class="text-xs text-slate-400">Simulate boundary inputs in your head to kill -50pt WA penalties</p>
+            <div id="dryrun-container" class="space-y-2.5"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="dryrun-input" type="text" placeholder="Exact output..." class="flex-1 px-3 py-1.5 text-xs font-mono rounded-xl bg-void-950 border border-slate-700 text-white" />
+            <button id="dryrun-check-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-400 text-void-950 font-bold text-xs">Check</button>
+            <button id="dryrun-next-btn" type="button" class="px-3 py-1.5 rounded-full bg-void-900 border border-slate-700 text-slate-300 text-xs">Next</button>
+          </div>
+        </div>
+      </div>
+
       <div class="sys-panel rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 class="text-sm font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="git-branch" class="w-4 h-4 text-cyan-400"></i> Algorithmic Skill Tree &amp; Boss Raids
+              <i data-lucide="git-branch" class="w-4 h-4 text-cyan-400"></i> Topic Dependency Roadmap
             </h2>
-            <p class="text-xs text-slate-400">Prerequisite knowledge-tracing DAG — click any node to launch a Boss Raid</p>
+            <p class="text-xs text-slate-400">Prerequisite topic map — click any topic to start focused practice</p>
           </div>
           <div class="flex items-center gap-3 text-[11px]">
             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Mastered</span>
@@ -938,23 +1196,23 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px] font-bold uppercase">WEEKLY CO-OP RAID BOSS</span>
-              <h2 id="boss-name" class="text-sm sm:text-base font-extrabold text-white">Antares, Monarch of Destruction (2400)</h2>
+              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono text-[10px] font-bold uppercase">WEEKLY COMMUNITY GOAL</span>
+              <h2 id="boss-name" class="text-sm sm:text-base font-extrabold text-white">Shared Weekly Practice Target (50,000 pts)</h2>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Every AC solved by any Hunter on the site deals live damage to this shared boss HP bar!</p>
+            <p class="text-xs text-slate-400 mt-0.5">Every problem solved by any user contributes points toward the shared weekly goal.</p>
           </div>
           <div class="flex items-center gap-2">
-            <span id="boss-my-dmg" class="text-xs font-mono font-bold text-purple-300">Your Dmg: 0</span>
+            <span id="boss-my-dmg" class="text-xs font-mono font-bold text-purple-300">Your Pts: 0</span>
             <button id="boss-strike-btn" type="button" data-tip="Deal a Raid Strike using your current CF Rating (Rating ÷ 4 damage)!"
               class="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition flex items-center gap-1.5">
-              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Strike Boss
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i> Add Progress
             </button>
           </div>
         </div>
         <div class="space-y-1">
           <div class="flex justify-between text-xs font-mono">
             <span class="text-rose-300 font-bold" id="boss-hp-text">36,420 / 50,000 HP</span>
-            <span class="text-slate-400" id="boss-contributors">Reward: Exclusive "Raid Slayer" Title + 400 XP</span>
+            <span class="text-slate-400" id="boss-contributors">Community milestone goal (+400 XP when reached)</span>
           </div>
           <div class="h-3 rounded-full bg-void-950 border border-slate-800 overflow-hidden">
             <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-500 via-fuchsia-500 to-purple-500 transition-all duration-500" style="width: 73%"></div>
@@ -967,12 +1225,12 @@
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Hunter Guild Rankings (Multi-User Leaderboard)
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Community Leaderboard
             </h2>
             <p id="guild-sub" class="text-xs text-slate-400">Syncs live across all registered Hunters when Supabase Cloud is connected</p>
           </div>
           <button id="refresh-guild-btn" type="button" class="px-3 py-1.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-purple-200 text-xs font-semibold transition">
-            Refresh Guild
+            Refresh
           </button>
         </div>
         <div class="overflow-x-auto">
@@ -1061,13 +1319,13 @@
       <div class="sys-panel rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-sm font-bold text-white">Embeddable Solo Leveling Hunter SVG Card</h2>
+            <h2 class="text-sm font-bold text-white">Shareable Profile Card (SVG &amp; 9:16 PNG)</h2>
             <p class="text-xs text-slate-400">Copy straight into your GitHub README or Discord profile</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="export-story-png-btn" type="button" data-tip="Download a vertical 9:16 Apple Liquid Glass Story card for Instagram, WhatsApp, or Discord!"
               class="px-3.5 py-1.5 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-bold text-xs transition flex items-center gap-1.5">
-              <i data-lucide="image" class="w-3.5 h-3.5"></i> Download 9:16 Story PNG
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> Download Story PNG
             </button>
             <button id="copy-svg-btn" type="button" class="px-3.5 py-1.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition flex items-center gap-1.5">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy SVG
@@ -1187,22 +1445,22 @@
   <!-- iOS-Style Floating Liquid Glass Bottom Dock (Mobile Only) -->
   <nav id="mobile-bottom-dock" class="md:hidden fixed bottom-3 left-3 right-3 z-40 rounded-full px-2 py-1.5 flex items-center justify-around">
     <button data-mob-tab="dashboard" class="mob-tab-btn active flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="shield" class="w-4 h-4 mb-0.5"></i><span>Status</span>
+      <i data-lucide="shield" class="w-4 h-4 mb-0.5"></i><span>Home</span>
     </button>
     <button data-mob-tab="arena" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="swords" class="w-4 h-4 mb-0.5"></i><span>Gates</span>
+      <i data-lucide="swords" class="w-4 h-4 mb-0.5"></i><span>Contests</span>
     </button>
     <button data-mob-tab="practice" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="ghost" class="w-4 h-4 mb-0.5"></i><span>Queue</span>
+      <i data-lucide="ghost" class="w-4 h-4 mb-0.5"></i><span>Practice</span>
     </button>
     <button data-mob-tab="drills" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="brain-circuit" class="w-4 h-4 mb-0.5"></i><span>Trials</span>
+      <i data-lucide="brain-circuit" class="w-4 h-4 mb-0.5"></i><span>Drills</span>
     </button>
     <button data-mob-tab="analytics" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="trophy" class="w-4 h-4 mb-0.5"></i><span>Guild</span>
+      <i data-lucide="trophy" class="w-4 h-4 mb-0.5"></i><span>Rankings</span>
     </button>
     <button data-mob-tab="studio" class="mob-tab-btn flex flex-col items-center justify-center px-2.5 py-1.5 rounded-full text-[10px] font-semibold text-slate-600 transition">
-      <i data-lucide="code-2" class="w-4 h-4 mb-0.5"></i><span>Studio</span>
+      <i data-lucide="code-2" class="w-4 h-4 mb-0.5"></i><span>Tools</span>
     </button>
   </nav>
 
@@ -1210,7 +1468,7 @@
     // =========================================================================
     // OPTIONAL PRE-CONFIGURED SUPABASE CREDENTIALS FOR LIVE GITHUB PAGES HOSTING
     // Replace empty strings below once you create your free Supabase project,
-    // or enter them directly inside the "Cloud / Hunters" modal at runtime!
+    // or enter them directly inside the "Account" modal at runtime!
     // =========================================================================
     const DEFAULT_SUPABASE_URL = 'https://xstvdnsonwmtozmsctmt.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_302a6fxomrRd54mXSSSoQQ_xKr92Sfo';
@@ -1336,11 +1594,11 @@
     ];
 
     const TITLES = [
-      { id: 'wolf', name: 'Wolf Slayer', reqLvl: 1 },
-      { id: 'assassin', name: 'Edge-Case Assassin', reqLvl: 5 },
-      { id: 'demon', name: 'Zero-WA Demon', reqLvl: 10 },
-      { id: 'commander', name: 'Arise Commander', reqLvl: 15 },
-      { id: 'monarch', name: 'Shadow Monarch', reqLvl: 25 }
+      { id: 'wolf', name: 'Consistent Learner', reqLvl: 1 },
+      { id: 'assassin', name: 'Edge-Case Specialist', reqLvl: 5 },
+      { id: 'demon', name: 'Zero-WA Solver', reqLvl: 10 },
+      { id: 'commander', name: 'Contest Climber', reqLvl: 15 },
+      { id: 'monarch', name: 'Top Performer', reqLvl: 25 }
     ];
 
     function todayKey() {
@@ -1349,13 +1607,13 @@
     }
 
     function getHunterRank(level) {
-      if (level >= 35) return { code: 'MONARCH', label: 'SHADOW MONARCH', color: 'text-purple-300' };
-      if (level >= 25) return { code: 'S-RANK', label: 'S-RANK HUNTER', color: 'text-amber-300' };
-      if (level >= 18) return { code: 'A-RANK', label: 'A-RANK HUNTER', color: 'text-rose-300' };
-      if (level >= 12) return { code: 'B-RANK', label: 'B-RANK HUNTER', color: 'text-cyan-300' };
-      if (level >= 7)  return { code: 'C-RANK', label: 'C-RANK HUNTER', color: 'text-emerald-300' };
-      if (level >= 4)  return { code: 'D-RANK', label: 'D-RANK HUNTER', color: 'text-sky-300' };
-      return { code: 'E-RANK', label: 'E-RANK HUNTER', color: 'text-slate-300' };
+      if (level >= 35) return { code: 'TIER 7', label: 'MASTER TIER', color: 'text-purple-300' };
+      if (level >= 25) return { code: 'TIER 6', label: 'TIER S', color: 'text-amber-300' };
+      if (level >= 18) return { code: 'TIER 5', label: 'TIER A', color: 'text-rose-300' };
+      if (level >= 12) return { code: 'TIER 4', label: 'TIER B', color: 'text-cyan-300' };
+      if (level >= 7)  return { code: 'TIER 3', label: 'TIER C', color: 'text-emerald-300' };
+      if (level >= 4)  return { code: 'TIER 2', label: 'TIER D', color: 'text-sky-300' };
+      return { code: 'TIER 1', label: 'STARTER', color: 'text-slate-300' };
     }
 
     function createDefaultUserState(handle = 'demo_expert') {
@@ -1369,11 +1627,15 @@
         zpdOffset: 85,
         streakDays: 6,
         streakShields: 2,
+        lastActiveDate: todayKey(),
+        baselineRating: 1500,
+        weeklySolves: 9,
+        penaltyActive: false,
         level: 12,
         xp: 450,
         unspentPts: 3,
-        equippedTitle: 'Zero-WA Demon',
-        rpgStats: { INT: 24, AGI: 21, PER: 18, STR: 20, VIT: 19 },
+        equippedTitle: 'Zero-WA Solver',
+        rpgStats: { 'DP/Math': 31, Speed: 33, Accuracy: 30, 'Graphs/DS': 30, Streak: 21 },
         primaryLang: 'GNU C++20',
         explanationStyle: 'examples',
         archetype: { name: 'Fast Sprinter', sub: 'Crushes A-B, stalls on C' },
@@ -1416,6 +1678,12 @@
         shadowArmy: [
           { id: '1915F', name: 'Greetings', rating: 1500, grade: 'Knight', extractedAt: '3d ago' },
           { id: '1926E', name: 'Vlad & Odd Ordering', rating: 1500, grade: 'Elite', extractedAt: '1w ago' }
+        ],
+        stallReasons: { 'Unknown Technique': 2, 'Missed Observation': 5, 'Impl Bug': 3, 'Edge Case': 4, 'Time Pressure': 1 },
+        upsolveDebt: [
+          { id: '1974E', contestId: 1974, index: 'E', name: 'Money Buys Happiness', rating: 1800, round: 'CF Round #946 (Div. 3)' },
+          { id: '1968F', contestId: 1968, index: 'F', name: 'Equal XOR Segments', rating: 1800, round: 'CF Round #943 (Div. 3)' },
+          { id: '1941E', contestId: 1941, index: 'E', name: 'Rudolf and k Bridges', rating: 1600, round: 'CF Round #933 (Div. 3)' }
         ],
         journal: [
           { id: 1, cat: 'Overflow', note: 'Always use long long for prefix sums when A[i] <= 1e9 and N <= 2e5.', date: '2d ago' },
@@ -1470,17 +1738,19 @@
         }
       } catch (_) {}
 
-      // Reset daily quest cleanly if a new calendar day started!
+      // Reset daily quest cleanly if a new calendar day started & detect consistency break!
       const today = todayKey();
+      if (userState.lastActiveDate && userState.lastActiveDate !== today) {
+        const lastDt = new Date(userState.lastActiveDate + 'T00:00:00');
+        const nowDt = new Date(today + 'T00:00:00');
+        const diffDays = Math.round((nowDt - lastDt) / 86400000);
+        if (diffDays >= 2 || (diffDays === 1 && userState.dailyQuest && !userState.dailyQuest.claimed)) {
+          userState.penaltyActive = true;
+          userState.streakDays = 0;
+        }
+      }
       if (!userState.dailyQuest || userState.dailyQuest.date !== today) {
         const solvedSet = new Set(userState.solvedList || []);
-        const actMap = {};
-        if (ratingData && ratingData.status === 'OK' && Array.isArray(ratingData.result) && ratingData.result.length) {
-          userState.ratingHistory = ratingData.result.slice(-14).map((r, i) => ({
-            label: r.contestName ? r.contestName.replace(/Codeforces Round /i, 'R').slice(0, 10) : `R${i+1}`,
-            rating: r.newRating
-          }));
-        }
         const target = userState.rating + userState.zpdOffset;
         const pick = CURATED_PROBLEMS.filter(p => !solvedSet.has(`${p.contestId}${p.index}`)).sort((a,b) => Math.abs(a.rating - target) - Math.abs(b.rating - target))[0] || CURATED_PROBLEMS[0];
         userState.dailyQuest = {
@@ -1516,7 +1786,31 @@
         return false;
       }
       try {
-        runtime.supabase = window.supabase.createClient(url, anonKey);
+        if (!runtime.supabase) {
+          runtime.supabase = window.supabase.createClient(url, anonKey, {
+            auth: {
+              persistSession: true,
+              autoRefreshToken: true,
+              detectSessionInUrl: true,
+              storageKey: 'cf_ascend_auth_session',
+              storage: window.localStorage
+            }
+          });
+          runtime.supabase.auth.onAuthStateChange(async (event, session) => {
+            if (session && session.user) {
+              const changed = !runtime.cloudUser || runtime.cloudUser.id !== session.user.id;
+              runtime.cloudUser = session.user;
+              updateCloudIndicator();
+              if (changed && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN')) {
+                await pullStateFromSupabase();
+                await fetchGuildLeaderboard();
+              }
+            } else if (event === 'SIGNED_OUT') {
+              runtime.cloudUser = null;
+              updateCloudIndicator();
+            }
+          });
+        }
         const { data } = await runtime.supabase.auth.getSession();
         if (data && data.session && data.session.user) {
           runtime.cloudUser = data.session.user;
@@ -1556,17 +1850,25 @@
       try {
         const { data, error } = await runtime.supabase
           .from('hunter_profiles')
-          .select('state_json')
+          .select('cf_handle, state_json')
           .eq('id', runtime.cloudUser.id)
           .maybeSingle();
         if (!error && data && data.state_json) {
-          userState = { ...createDefaultUserState(data.state_json.handle || 'hunter'), ...data.state_json };
+          const savedHandle = (data.cf_handle && data.cf_handle !== 'unlinked') ? data.cf_handle : (data.state_json.handle || 'demo_expert');
+          userState = { ...createDefaultUserState(savedHandle), ...data.state_json, handle: savedHandle };
           activeProfileKey = userState.handle;
           localProfiles[activeProfileKey] = userState;
-          document.getElementById('handle-input').value = userState.handle;
+          document.getElementById('handle-input').value = userState.handle === 'demo_expert' ? '' : userState.handle;
           renderAll();
-          showSystemAlert(`Synced cloud save for Hunter ${userState.handle}`, 'success');
+          if (savedHandle && savedHandle !== 'demo_expert' && savedHandle !== 'unlinked') {
+            showSystemAlert(`Loaded linked CF account: ${savedHandle}. Refreshing live stats...`, 'success');
+            syncCodeforcesHandle(savedHandle, true);
+          } else {
+            showSystemAlert('Signed in! Enter your Codeforces handle above to link it to your account.', 'info');
+          }
         } else if (!error && !data) {
+          const currentInput = document.getElementById('handle-input').value.trim();
+          if (currentInput && currentInput !== 'demo_expert') userState.handle = currentInput;
           await pushStateToSupabase();
         }
       } catch (_) {}
@@ -1617,10 +1919,10 @@
         label.textContent = runtime.cloudUser.email.split('@')[0];
       } else if (runtime.cloudCfg.url) {
         dot.className = 'w-2 h-2 rounded-full bg-cyan-400';
-        label.textContent = 'Sign In (Cloud)';
+        label.textContent = 'Sign In';
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        label.textContent = 'Cloud / Hunters';
+        label.textContent = 'Account';
       }
     }
 
@@ -1633,7 +1935,7 @@
         warn: 'bg-white/95 border-amber-400 text-amber-950 backdrop-blur-xl',
         error: 'bg-white/95 border-rose-400 text-rose-950 backdrop-blur-xl'
       };
-      const prefix = type === 'levelup' ? '[SYSTEM · LEVEL UP]' : '[SYSTEM]';
+      const prefix = type === 'levelup' ? 'LEVEL UP:' : 'CF ASCEND:';
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-medium shadow-2xl transition-all ${styles[type] || styles.info}`;
       el.innerHTML = `<span class="font-mono font-bold text-cyan-300 mr-1.5">${prefix}</span>${message}`;
@@ -1655,11 +1957,11 @@
       const acRate = (v.OK || 0) / Math.max(1, (v.OK || 0) + (v.WRONG_ANSWER || 0));
 
       userState.rpgStats = {
-        INT: Math.min(99, Math.max(10, Math.round((dpMathAvg - 700) / 28))),
-        AGI: Math.min(99, Math.max(10, Math.round(avgExec * 0.45 + (runtime.sprint.streak || 0) * 2))),
-        PER: Math.min(99, Math.max(10, Math.round(acRate * 48 + (runtime.hack.solved || 0) * 4))),
-        STR: Math.min(99, Math.max(10, Math.round((graphDsAvg - 700) / 28))),
-        VIT: Math.min(99, Math.max(10, Math.round(userState.streakDays * 2.5 + (userState.shadowArmy?.length || 0) * 3 + Math.min(25, (userState.solvedList?.length || 0) / 10))))
+        'DP/Math': Math.min(99, Math.max(10, Math.round((dpMathAvg - 700) / 28))),
+        Speed: Math.min(99, Math.max(10, Math.round(avgExec * 0.45 + (runtime.sprint.streak || 0) * 2))),
+        Accuracy: Math.min(99, Math.max(10, Math.round(acRate * 48 + (runtime.hack.solved || 0) * 4))),
+        'Graphs/DS': Math.min(99, Math.max(10, Math.round((graphDsAvg - 700) / 28))),
+        Streak: Math.min(99, Math.max(10, Math.round(userState.streakDays * 2.5 + (userState.shadowArmy?.length || 0) * 3 + Math.min(25, (userState.solvedList?.length || 0) / 10))))
       };
     }
 
@@ -1677,8 +1979,20 @@
       }
     }
 
+    function getStreakMultiplier() {
+      const d = userState.streakDays || 0;
+      if (d >= 14) return 2.0;
+      if (d >= 7) return 1.5;
+      if (d >= 3) return 1.25;
+      return 1.0;
+    }
+
     function awardXP(amount, reason = '') {
-      userState.xp += amount;
+      const mult = getStreakMultiplier();
+      const boosted = Math.round(amount * mult);
+      userState.xp += boosted;
+      userState.weeklySolves = (userState.weeklySolves || 0) + (amount >= 60 ? 1 : 0);
+      userState.lastActiveDate = todayKey();
       let leveledUp = false;
       while (userState.xp >= xpNeededForLevel(userState.level)) {
         userState.xp -= xpNeededForLevel(userState.level);
@@ -1738,8 +2052,8 @@
       openModal(`
         <div class="flex items-center justify-between mb-4">
           <div>
-            <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300">MULTI-USER &amp; CLOUD SYNC</span>
-            <h3 class="text-base font-extrabold text-white mt-0.5">Hunter Account &amp; Supabase Portal</h3>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-purple-300">ACCOUNT &amp; CLOUD SYNC</span>
+            <h3 class="text-base font-extrabold text-white mt-0.5">Account &amp; Sync Settings</h3>
           </div>
           <button onclick="closeModal()" class="p-1.5 rounded-lg bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -1760,11 +2074,23 @@
               <button id="sb-signup-btn" class="px-4 py-2 rounded-full bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs">Create Account</button>
             </div>
           ` : `
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-300">Signed in as <strong class="text-emerald-300">${runtime.cloudUser.email}</strong></span>
-              <div class="flex gap-2">
-                <button id="sb-sync-now-btn" class="px-3 py-1 rounded-lg bg-cyan-400/20 border border-cyan-400/40 text-cyan-200 font-semibold">Sync Now</button>
-                <button id="sb-signout-btn" class="px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-rose-200 font-semibold">Sign Out</button>
+            <div class="space-y-3 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-slate-300">Signed in as <strong class="text-emerald-300">${runtime.cloudUser.email}</strong></span>
+                <div class="flex gap-2">
+                  <button id="sb-sync-now-btn" class="px-3 py-1 rounded-full bg-cyan-400/20 border border-cyan-400/40 text-cyan-200 font-semibold">Sync Now</button>
+                  <button id="sb-signout-btn" class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200 font-semibold">Sign Out</button>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-void-900 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-mono uppercase text-slate-400 block">Linked Codeforces Account</span>
+                  <strong class="font-mono text-sm text-white">${userState.isLiveCF && userState.handle !== 'demo_expert' ? userState.handle : 'No CF handle linked yet'}</strong>
+                </div>
+                ${userState.isLiveCF && userState.handle !== 'demo_expert'
+                  ? `<button id="unlink-cf-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-bold text-[11px] transition">Remove CF Account</button>`
+                  : `<span class="text-[11px] text-slate-400">Sync a handle in the top bar to link it automatically</span>`
+                }
               </div>
             </div>
           `}
@@ -1772,15 +2098,15 @@
 
         <!-- Section 2: Local Multi-Hunter Switcher & JSON Backup -->
         <div class="p-4 rounded-xl bg-void-950/90 border border-slate-800 space-y-3">
-          <div class="text-xs font-bold text-white">2. Local Hunter Profiles &amp; Instant Backup</div>
+          <div class="text-xs font-bold text-white">2. Local Profiles &amp; JSON Backup</div>
           <div class="flex flex-wrap gap-2">
             ${profileKeys.map(k => `
               <button data-switch-profile="${k}" class="px-3 py-1.5 rounded-lg text-xs font-mono border ${k === activeProfileKey ? 'bg-cyan-400/20 border-cyan-400 text-cyan-200 font-bold' : 'bg-void-900 border-slate-700 text-slate-300'}">${k}</button>
             `).join('')}
           </div>
           <div class="flex gap-2">
-            <input id="new-hunter-name" placeholder="Add new local hunter handle..." class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
-            <button id="add-hunter-btn" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-void-950 font-bold text-xs">Create Hunter</button>
+            <input id="new-hunter-name" placeholder="Add local profile name..." class="flex-1 px-2.5 py-1.5 text-xs font-mono rounded-lg bg-void-900 border border-slate-700 text-white" />
+            <button id="add-hunter-btn" class="px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-void-950 font-bold text-xs">Add Profile</button>
           </div>
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
             <button id="export-json-btn" class="px-3 py-1.5 rounded-lg bg-void-900 hover:bg-void-800 border border-slate-700 text-xs text-cyan-300 font-semibold">Export JSON Backup</button>
@@ -1832,6 +2158,31 @@
           closeModal();
           showSystemAlert('Signed out of cloud account (local save preserved).', 'info');
         });
+        const unlinkBtn = document.getElementById('unlink-cf-btn');
+        if (unlinkBtn) {
+          unlinkBtn.addEventListener('click', async () => {
+            const oldHandle = userState.handle;
+            userState = { ...createDefaultUserState('demo_expert'), level: userState.level, xp: userState.xp, streakDays: userState.streakDays, journal: userState.journal, shadowArmy: userState.shadowArmy };
+            userState.isLiveCF = false;
+            activeProfileKey = 'demo_expert';
+            document.getElementById('handle-input').value = '';
+            persistState();
+            if (runtime.supabase && runtime.cloudUser) {
+              try {
+                await runtime.supabase.from('hunter_profiles').update({
+                  cf_handle: 'unlinked',
+                  cf_rating: 1200,
+                  state_json: userState,
+                  updated_at: new Date().toISOString()
+                }).eq('id', runtime.cloudUser.id);
+              } catch (_) {}
+            }
+            generateMashup();
+            renderAll();
+            closeModal();
+            showSystemAlert(`Removed linked Codeforces account (${oldHandle}) from your profile.`, 'info');
+          });
+        }
       }
 
       document.querySelectorAll('[data-switch-profile]').forEach(btn => {
@@ -1888,7 +2239,7 @@
     }
 
     // ==================== LIVE CODEFORCES API SYNC ====================
-    async function syncCodeforcesHandle(handle) {
+    async function syncCodeforcesHandle(handle, isAuto = false) {
       const clean = handle.trim();
       if (!clean) return;
       const banner = document.getElementById('sync-banner');
@@ -1921,19 +2272,33 @@
 
         const user = infoData.result[0];
         const subs = statusData.result || [];
+        const isSwitchingHandle = userState.handle.toLowerCase() !== user.handle.toLowerCase() || !userState.isLiveCF;
         userState.handle = user.handle;
         userState.isLiveCF = true;
-        userState.rating = user.rating || 1200;
+        userState.rating = user.rating || 800;
         userState.maxRating = user.maxRating || userState.rating;
         userState.rank = user.rank ? user.rank.replace(/\b\w/g, c => c.toUpperCase()) : 'Unrated';
         userState.ladderLevel = Math.max(1, Math.min(80, Math.round((userState.rating - 750) / 26)));
 
         const nowSec = Math.floor(Date.now() / 1000);
-        const solvedSet = new Set(userState.solvedList || []);
+        const solvedSet = isSwitchingHandle ? new Set() : new Set(userState.solvedList || []);
+        const actMap = {};
+        const topSolvedMap = new Map();
         const verdicts = { OK: 0, WRONG_ANSWER: 0, TIME_LIMIT_EXCEEDED: 0, RUNTIME_ERROR: 0, OTHER: 0 };
         const langCounts = {};
         const tagBuckets = {};
         CORE_TAGS.forEach(t => tagBuckets[t] = { weightedSum: 0, weightTotal: 0, peak: 800, solved: 0, lastSec: 0, acSubs: 0, totalSubs: 0 });
+
+        if (ratingData && ratingData.status === 'OK' && Array.isArray(ratingData.result) && ratingData.result.length) {
+          userState.ratingHistory = ratingData.result.slice(-14).map((r, i) => ({
+            label: r.contestName ? r.contestName.replace(/Codeforces Round /i, 'R').slice(0, 10) : `R${i+1}`,
+            rating: r.newRating
+          }));
+          userState.baselineRating = ratingData.result[0].oldRating || ratingData.result[0].newRating || userState.rating;
+        } else if (isSwitchingHandle) {
+          userState.ratingHistory = [{ label: 'Current', rating: userState.rating }];
+          userState.baselineRating = userState.rating;
+        }
 
         for (const s of subs) {
           const v = s.verdict || 'OTHER';
@@ -1952,6 +2317,9 @@
           }
           if (v === 'OK' && pid) {
             solvedSet.add(pid);
+            if (p.rating && !topSolvedMap.has(pid)) {
+              topSolvedMap.set(pid, { id: pid, name: p.name || pid, rating: p.rating, grade: p.rating >= 1800 ? 'Commander' : p.rating >= 1400 ? 'Knight' : 'Infantry', extractedAt: 'CF Sync' });
+            }
             if (s.creationTimeSeconds) {
               const dt = new Date(s.creationTimeSeconds * 1000);
               const dk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
@@ -1973,6 +2341,17 @@
 
         userState.solvedList = [...solvedSet];
         userState.dailyActivity = actMap;
+        // Auto-extract real Upsolve Debt: attempted but still-unsolved problems from recent contests
+        const debtMap = new Map();
+        for (const s of subs) {
+          const p = s.problem || {};
+          const pid = `${p.contestId || ''}${p.index || ''}`;
+          if (pid && !solvedSet.has(pid) && p.rating && !debtMap.has(pid)) {
+            debtMap.set(pid, { id: pid, contestId: p.contestId, index: p.index, name: p.name, rating: p.rating, round: `Contest #${p.contestId}` });
+          }
+          if (debtMap.size >= 5) break;
+        }
+        if (debtMap.size > 0) userState.upsolveDebt = [...debtMap.values()];
         userState.verdicts = verdicts;
         const topLang = Object.entries(langCounts).sort((a,b) => b[1] - a[1])[0];
         userState.primaryLang = topLang ? topLang[0] : 'GNU C++20';
@@ -1990,17 +2369,60 @@
           };
         });
 
+        // Compute real daily streak & weekly solves directly from Codeforces AC timestamps
+        let realStreak = 0;
+        const nowDate = new Date();
+        for (let d = 0; d < 90; d++) {
+          const dt = new Date(nowDate);
+          dt.setDate(nowDate.getDate() - d);
+          const dk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+          if ((actMap[dk] || 0) > 0) realStreak++;
+          else if (d > 0) break;
+        }
+        let realWeekly = 0;
+        for (let d = 0; d < 7; d++) {
+          const dt = new Date(nowDate);
+          dt.setDate(nowDate.getDate() - d);
+          const dk = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+          realWeekly += (actMap[dk] || 0);
+        }
+        userState.weeklySolves = realWeekly;
+
+        // Calibrate starting Level, Streak, Title, Archetype & Shadow Army from real CF account
+        const cfDerivedLevel = Math.max(1, Math.min(50, Math.floor(Math.max(0, userState.rating - 700) / 80) + Math.floor(solvedSet.size / 30) + 1));
+        if (isSwitchingHandle) {
+          userState.level = cfDerivedLevel;
+          userState.xp = (solvedSet.size % 30) * 25;
+          userState.streakDays = realStreak;
+          const unlockedTitles = TITLES.filter(t => userState.level >= t.reqLvl);
+          userState.equippedTitle = unlockedTitles.length ? unlockedTitles[unlockedTitles.length - 1].name : 'Wolf Slayer';
+          const topShadows = [...topSolvedMap.values()].sort((a, b) => b.rating - a.rating).slice(0, 3);
+          if (topShadows.length) userState.shadowArmy = topShadows;
+        } else {
+          userState.level = Math.max(userState.level, cfDerivedLevel);
+          userState.streakDays = Math.max(userState.streakDays, realStreak);
+        }
+
+        const waRatio = verdicts.WRONG_ANSWER / Math.max(1, verdicts.OK + verdicts.WRONG_ANSWER);
+        if (waRatio > 0.45) userState.archetype = { name: 'Penalty Magnet', sub: 'High WA burn — drill edge cases' };
+        else if (verdicts.TIME_LIMIT_EXCEEDED > verdicts.OK * 0.2) userState.archetype = { name: 'Complexity Gambler', sub: 'Frequent TLE on tight bounds' };
+        else if (userState.rating >= 1600) userState.archetype = { name: 'Tactical Climber', sub: 'Consistent conversion across Div.2' };
+        else userState.archetype = { name: 'Rising Hunter', sub: 'Building core pattern fluency' };
+
         activeProfileKey = userState.handle;
         computeAutoAttributes();
         checkAutoDailyQuest();
         persistState(true);
+        if (runtime.supabase && runtime.cloudUser) {
+          await pushStateToSupabase();
+        }
         banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-emerald-500/10 border-emerald-500/30 text-emerald-200';
         banner.innerHTML = `<span>Synced live Codeforces handle <strong>${userState.handle}</strong> (${subs.length} submissions analyzed) and saved to your Hunter profile.</span><button id="dismiss-banner" class="underline text-emerald-300">Dismiss</button>`;
         banner.classList.remove('hidden');
         document.getElementById('dismiss-banner').addEventListener('click', () => banner.classList.add('hidden'));
         generateMashup();
         renderAll();
-        showSystemAlert(`Synced live stats for ${userState.handle}!`, 'success');
+        if (!isAuto) showSystemAlert(runtime.cloudUser ? `Linked & synced ${userState.handle} to your cloud account!` : `Synced live stats for ${userState.handle}!`, 'success');
       } catch (err) {
         banner.className = 'rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-3 border bg-amber-500/10 border-amber-500/30 text-amber-200';
         banner.innerHTML = `<span>Could not reach Codeforces API for "${clean}" (${err.message}). Active Hunter profile preserved.</span><button id="dismiss-banner" class="underline text-amber-300">Dismiss</button>`;
@@ -2013,7 +2435,7 @@
       }
     }
 
-    // ==================== DASHBOARD & DAILY QUEST RENDER ====================
+    // ==================== DASHBOARD & DAILY GOALS RENDER ====================
     function renderDashboard() {
       const rankObj = getHunterRank(userState.level);
       const xpMax = xpNeededForLevel(userState.level);
@@ -2047,15 +2469,15 @@
       }).join('');
 
       // Auto-computed RPG Attributes grid (no manual + buttons)
-      const statHints = { INT: 'DP & Math', AGI: 'Speed', PER: 'Accuracy', STR: 'Graphs/DS', VIT: 'Streak' };
+      const statHints = { 'DP/Math': 'Logic', Speed: 'Execution', Accuracy: 'Low WA', 'Graphs/DS': 'Structures', Streak: 'Habit' };
       const statTips = {
-        INT: 'INT (Intelligence): Auto-calculated from your DP & Math effective ratings.',
-        AGI: 'AGI (Agility): Auto-calculated from your coding execution accuracy & Pattern Sprint streak.',
-        PER: 'PER (Perception): Auto-calculated from your AC/WA precision & Counterexample Hacks.',
-        STR: 'STR (Strength): Auto-calculated from your Graphs, Trees & Data Structures ratings.',
-        VIT: 'VIT (Vitality): Auto-calculated from your Daily Streak, Shadow Army & total solves.'
+        'DP/Math': 'Auto-calculated from your DP & Math effective ratings.',
+        Speed: 'Auto-calculated from your coding execution speed & Pattern Sprint streak.',
+        Accuracy: 'Auto-calculated from your AC/WA precision & Hack Trials.',
+        'Graphs/DS': 'Auto-calculated from your Graphs, Trees & Data Structures ratings.',
+        Streak: 'Auto-calculated from your Daily Streak & total solved problems.'
       };
-      const statGrads = { INT: 'from-sky-500 to-indigo-500', AGI: 'from-emerald-400 to-teal-500', PER: 'from-amber-400 to-orange-500', STR: 'from-violet-500 to-purple-600', VIT: 'from-pink-500 to-rose-500' };
+      const statGrads = { 'DP/Math': 'from-sky-500 to-indigo-500', Speed: 'from-emerald-400 to-teal-500', Accuracy: 'from-amber-400 to-orange-500', 'Graphs/DS': 'from-violet-500 to-purple-600', Streak: 'from-pink-500 to-rose-500' };
       document.getElementById('rpg-stats-grid').innerHTML = Object.entries(userState.rpgStats).map(([k, val]) => `
         <div class="p-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 flex flex-col items-center gap-1 cursor-help transition" data-tip="${statTips[k]}">
           <span class="text-[10px] font-mono text-cyan-200 font-bold">${k}</span>
@@ -2065,7 +2487,7 @@
         </div>
       `).join('');
 
-      // Daily Quest ("Preparation to Become Strong") — 100% Auto-Verified
+      // Daily Quest ("Daily Study Checklist") — 100% Auto-Verified
       const dq = userState.dailyQuest;
       if ((userState.solvedList || []).includes(dq.dailyProblemId)) dq.dailyProblemDone = true;
       const dailyProb = CURATED_PROBLEMS.find(p => `${p.contestId}${p.index}` === dq.dailyProblemId) || CURATED_PROBLEMS[2];
@@ -2312,11 +2734,18 @@
       dEl.textContent = `(${delta >= 0 ? '+' : ''}${delta})`;
       dEl.className = `text-xs font-mono font-semibold ${delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
       document.getElementById('survival-lives-wrap').classList.toggle('hidden', m.mode !== 'survival');
+      const totalWA = m.problems.reduce((s, p) => s + p.waCount, 0);
+      document.getElementById('zero-wa-wrap').classList.toggle('hidden', m.mode !== 'speed');
+      const zwEl = document.getElementById('zero-wa-status');
+      if (zwEl) {
+        zwEl.textContent = totalWA === 0 ? 'INTACT (+150 XP)' : `BROKEN (${totalWA} WA)`;
+        zwEl.className = `text-xs font-mono font-bold ${totalWA === 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+      }
       document.getElementById('survival-lives').textContent = '♥'.repeat(Math.max(0, m.lives)) + '♡'.repeat(Math.max(0, 3 - m.lives));
       document.getElementById('duel-bar').classList.toggle('hidden', m.mode !== 'duel');
       document.getElementById('start-pause-btn').innerHTML = m.running
         ? '<i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause'
-        : '<i data-lucide="play" class="w-3.5 h-3.5"></i> ' + (m.secondsLeft < m.totalSeconds ? 'Resume' : 'Enter Gate');
+        : '<i data-lucide="play" class="w-3.5 h-3.5"></i> ' + (m.secondsLeft < m.totalSeconds ? 'Resume' : 'Start Contest');
 
       renderDuelRoomBanner();
       document.getElementById('arena-problems').innerHTML = m.problems.map((p, idx) => {
@@ -2351,7 +2780,7 @@
                 <button data-arena-action="ac" data-idx="${idx}" ${lockedByRival ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 disabled:opacity-35 border border-emerald-500/40 text-emerald-300 text-xs font-bold">AC</button>
                 <button data-arena-action="wa" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold">+WA</button>
                 <button data-arena-action="skip" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-void-950 border border-slate-700 text-slate-300 text-xs">Skip</button>
-                ${isSolved ? `<button data-arena-action="arise" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-xs font-extrabold">ARISE!</button>` : ''}
+                ${isSolved ? `<button data-arena-action="arise" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-xs font-extrabold">Save Milestone</button>` : ''}
               </div>
               <div class="flex items-center gap-1.5">
                 <button data-arena-action="hint" data-idx="${idx}" class="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[11px]">${p.hintLevel === 0 ? 'Hint' : p.hintLevel === 1 ? 'Nudge' : 'Bridge'}</button>
@@ -2380,11 +2809,32 @@
           <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-slate-400 text-[10px]">Problem DNA</div><div class="text-cyan-300 font-bold mt-0.5">${p.dna}</div></div>
           <div class="p-3 rounded-xl bg-void-950 border border-slate-800"><div class="text-slate-400 text-[10px]">Rating</div><div class="text-amber-300 font-bold mt-0.5">${p.rating}</div></div>
         </div>
-        <div class="p-4 rounded-xl bg-void-950/80 border border-slate-800 text-xs text-slate-300 mb-4">
+        <div class="p-4 rounded-2xl bg-void-950/80 border border-slate-800 text-xs text-slate-300 space-y-2.5 mb-4">
+          <div class="flex items-center justify-between">
+            <strong class="text-white">First 10 Minutes Attack Playbook</strong>
+            <span id="playbook-ready-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-void-900 text-slate-400">0/5 checked</span>
+          </div>
+          <div id="playbook-checks" class="space-y-1.5">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pb-chk rounded accent-cyan-400" /> <span>1. Simulate small cases (N = 2, 3, 4) by hand</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pb-chk rounded accent-cyan-400" /> <span>2. Check constraints → lock in target Big-O complexity</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pb-chk rounded accent-cyan-400" /> <span>3. Test Binary Search on Answer, Sorting, or Reversing Time</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pb-chk rounded accent-cyan-400" /> <span>4. Write the brute force idea → spot repeated computation</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="pb-chk rounded accent-cyan-400" /> <span>5. Verify edge cases (N=1, duplicates, negatives, 64-bit overflow)</span></label>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 text-xs text-slate-300 mb-4">
           <strong class="text-white">Socratic Guidance (${userState.explanationStyle}):</strong> ${p.hints[userState.explanationStyle] || p.hints.examples}
         </div>
-        <div class="flex justify-end"><a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-cyan-400 text-void-950 font-bold text-xs">Open on Codeforces ↗</a></div>
+        <div class="flex justify-end"><a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full bg-cyan-400 text-void-950 font-bold text-xs">Open on Codeforces ↗</a></div>
       `);
+      document.querySelectorAll('.pb-chk').forEach(chk => chk.addEventListener('change', () => {
+        const done = document.querySelectorAll('.pb-chk:checked').length;
+        const badge = document.getElementById('playbook-ready-badge');
+        if (badge) {
+          badge.textContent = done === 5 ? 'Ready to Code Cleanly ✓' : `${done}/5 checked`;
+          badge.className = `text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${done === 5 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-void-900 text-slate-400'}`;
+        }
+      }));
     }
 
     function openBridgingLadder(p) {
@@ -2408,7 +2858,8 @@
       const solved = runtime.mashup.problems.filter(p => p.status === 'ac');
       const failed = runtime.mashup.problems.filter(p => p.status !== 'ac');
       const mult = runtime.mashup.mode === 'weakness' ? 1.5 : 1;
-      const earnedXP = Math.round((solved.length * 90 + (delta > 0 ? 60 : 20)) * mult);
+      const zeroWABonus = (runtime.mashup.mode === 'speed' && solved.length >= 2 && runtime.mashup.problems.every(p => p.waCount === 0)) ? 150 : 0;
+      const earnedXP = Math.round((solved.length * 90 + (delta > 0 ? 60 : 20)) * mult) + zeroWABonus;
       if (delta > 0) userState.ladderLevel = Math.min(80, userState.ladderLevel + 1);
       failed.forEach(p => {
         const pid = `${p.contestId}${p.index}`;
@@ -2669,7 +3120,7 @@
         <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">${sel.label}</h3><span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-void-900 border border-slate-700 text-cyan-300">${sel.status}</span></div>
         <p class="text-xs text-slate-300">${sel.desc}</p>
         <div class="text-xs text-slate-400">Prerequisites: <span class="text-slate-200">${sel.req.length ? sel.req.map(r => map[r].label).join(', ') : 'Foundational'}</span></div>
-        <button id="launch-boss-btn" type="button" class="w-full py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition">Launch Red Gate Boss Raid</button>`;
+        <button id="launch-boss-btn" type="button" class="w-full py-2 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-void-950 font-bold text-xs transition">Start Focused Topic Contest</button>`;
       document.getElementById('launch-boss-btn').addEventListener('click', () => {
         runtime.mashup.mode = 'weakness';
         generateMashup();
@@ -2807,7 +3258,7 @@
     }
 
     function renderAll() {
-      renderDashboard(); renderArena(); renderPractice(); renderSprint(); renderHack(); renderSkillTree(); renderCloze(); renderAnalytics(); renderRaidBoss(); renderGraph(); renderJournal(); renderBigORadar(); renderAutopsy();
+      renderDashboard(); renderArena(); renderPractice(); renderSprint(); renderHack(); renderSkillTree(); renderCloze(); renderAnalytics(); renderRaidBoss(); renderGraph(); renderJournal(); renderBigORadar(); renderAutopsy(); renderBootcamps(); renderUpsolveDebt(); renderStallTracker(); renderHabitAndRecall(); renderPhaseBars(); renderDryRun();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2894,7 +3345,7 @@
     document.getElementById('toggle-decay-overlay').addEventListener('change', renderDashboard);
     document.getElementById('explanation-style-select').addEventListener('change', (e) => { userState.explanationStyle = e.target.value; persistState(); showSystemAlert(`Socratic hints set to: ${e.target.value}`, 'info'); });
     document.getElementById('goto-arena-cta').addEventListener('click', () => switchTab('arena'));
-    document.getElementById('open-micro-btn').addEventListener('click', () => { switchTab('drills'); showSystemAlert('15-Min Instant Dungeon: Clear 1 Pattern Sprint + 1 Hack!', 'info'); });
+    document.getElementById('open-micro-btn').addEventListener('click', () => { switchTab('drills'); showSystemAlert('15-Min 20m Warmup: Clear 1 Pattern Sprint + 1 Hack!', 'info'); });
 
     // Arena events
     document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -3216,7 +3667,7 @@
       const code = document.getElementById('duel-code-input').value.trim().toUpperCase();
       if (!code) { showSystemAlert('Enter a room code (e.g. GATE-7X4K).', 'warn'); return; }
       if (!runtime.supabase) {
-        showSystemAlert('Connect your Supabase project in Cloud / Hunters first to join a live online room.', 'warn');
+        showSystemAlert('Connect your Supabase project in Account first to join a live online room.', 'warn');
         return;
       }
       try {
@@ -3334,19 +3785,19 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mb-4">
           <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
-            <div class="font-bold text-cyan-200 mb-1">1. Hunter Status (Home)</div>
+            <div class="font-bold text-cyan-200 mb-1">1. Dashboard (Home)</div>
             <p class="text-slate-300">Sync your Codeforces handle in the top bar. Your <strong>Daily Quest</strong>, <strong>5 RPG Attributes</strong>, and <strong>Skill Radar</strong> update automatically from your real submissions.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
-            <div class="font-bold text-purple-200 mb-1">2. Dungeon Gates (Contests &amp; 1v1)</div>
-            <p class="text-slate-300">Pick a Blue Gate (Div.2), Red Gate (weak tags), or <strong>1v1 Hunter Duel</strong> to race a friend online with a shareable <code>GATE-XXXX</code> room code.</p>
+            <div class="font-bold text-purple-200 mb-1">2. Virtual Contests &amp; 1v1</div>
+            <p class="text-slate-300">Pick a Balanced (Div.2), Red Gate (weak tags), or <strong>Live 1v1 Match</strong> to race a friend online with a shareable <code>GATE-XXXX</code> room code.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
-            <div class="font-bold text-emerald-200 mb-1">3. Queue, SRS &amp; Shadows</div>
+            <div class="font-bold text-emerald-200 mb-1">3. Practice &amp; Review</div>
             <p class="text-slate-300">Solve calibrated problems picked for your rating gap, lock in tough ideas via <strong>Feynman Explain-Back</strong>, and collect conquered bosses in your <strong>Shadow Army</strong>.</p>
           </div>
           <div class="p-3.5 rounded-xl bg-white/5 border border-white/15">
-            <div class="font-bold text-amber-200 mb-1">4. Trials, Guild &amp; Visualizer</div>
+            <div class="font-bold text-amber-200 mb-1">4. Drills, Leaderboard &amp; Tools</div>
             <p class="text-slate-300">Train fast pattern recognition in 60s sprints, break buggy code in Hack Trials, climb the <strong>Guild Leaderboard</strong>, and trace graphs live in the Visualizer.</p>
           </div>
         </div>
@@ -3486,7 +3937,7 @@
     });
     document.getElementById('cloze-next-btn').addEventListener('click', () => { clozeIdx++; clozeAnswered = false; renderCloze(); });
 
-    // ==================== WEEKLY CO-OP RAID BOSS ====================
+    // ==================== WEEKLY COMMUNITY GOAL ====================
     const raidBoss = { id: 'monarch_week_1', maxHp: 50000, hp: 36420, myDmg: 0 };
 
     async function syncRaidBoss(dealDamage = 0) {
@@ -3515,7 +3966,7 @@
       if (!hpEl) return;
       hpEl.textContent = raidBoss.hp > 0 ? `${raidBoss.hp.toLocaleString()} / ${raidBoss.maxHp.toLocaleString()} HP (${pct}%)` : 'BOSS DEFEATED! 🏆';
       document.getElementById('boss-hp-bar').style.width = `${pct}%`;
-      document.getElementById('boss-my-dmg').textContent = `Your Dmg: ${raidBoss.myDmg.toLocaleString()}`;
+      document.getElementById('boss-my-dmg').textContent = `Your Pts: ${raidBoss.myDmg.toLocaleString()}`;
     }
 
     document.getElementById('boss-strike-btn').addEventListener('click', () => {
@@ -3567,7 +4018,7 @@
       });
 
       g.fillStyle = '#34d399'; g.font = 'bold 32px monospace';
-      g.fillText(`INT ${userState.rpgStats.INT} · AGI ${userState.rpgStats.AGI} · PER ${userState.rpgStats.PER} · STR ${userState.rpgStats.STR} · VIT ${userState.rpgStats.VIT}`, 160, 1520);
+      g.fillText(`DP/Math ${userState.rpgStats['DP/Math']} · Speed ${userState.rpgStats.Speed} · Accuracy ${userState.rpgStats.Accuracy} · Graphs/DS ${userState.rpgStats['Graphs/DS']}`, 160, 1520);
       g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = '28px sans-serif';
       g.fillText('Generated by CF Ascend — Adaptive CP OS', 160, 1620);
 
@@ -3644,6 +4095,495 @@
       showSystemAlert('Upsolve Gate opened for your missed contest tier!', 'success');
     });
 
+    // ==================== GROWTH ACCELERATORS: BOOTCAMPS, UPSOLVE DEBT & STALL TRACKER ====================
+    const BOOTCAMPS = {
+      greedy: [
+        { id: '1883C', contestId: 1883, index: 'C', name: 'Raspberries', rating: 1000, idea: 'Divisibility parity & min ops' },
+        { id: '1873E', contestId: 1873, index: 'E', name: 'Building an Aquarium', rating: 1100, idea: 'Greedy water fill / sort' },
+        { id: '1914D', contestId: 1914, index: 'D', name: 'Three Activities', rating: 1200, idea: 'Top-3 candidates greedy' },
+        { id: '1919C', contestId: 1919, index: 'C', name: 'Grouping Increases', rating: 1400, idea: 'Two-tail greedy invariant' },
+        { id: '1923D', contestId: 1923, index: 'D', name: 'Slimes', rating: 1800, idea: 'Prefix sums + greedy range' }
+      ],
+      bs: [
+        { id: '1613C', contestId: 1613, index: 'C', name: 'Poisoned Dagger', rating: 1200, idea: 'Classic BS on Answer' },
+        { id: '1843D', contestId: 1843, index: 'D', name: 'Apple Tree / Bounds', rating: 1200, idea: 'Monotonic bound check' },
+        { id: '1971F', contestId: 1971, index: 'F', name: 'Circle Perimeter', rating: 1600, idea: 'Lattice monotonic bounds' },
+        { id: '1968F', contestId: 1968, index: 'F', name: 'Equal XOR Segments', rating: 1800, idea: 'Index list binary search' },
+        { id: '1856C', contestId: 1856, index: 'C', name: 'To Become Max', rating: 1600, idea: 'BS on target max value' }
+      ],
+      dp: [
+        { id: '1881D', contestId: 1881, index: 'D', name: 'Divide and Equalize / Intro', rating: 1300, idea: 'State reduction foundation' },
+        { id: '1941E', contestId: 1941, index: 'E', name: 'Rudolf and k Bridges', rating: 1600, idea: 'Sliding-window min DP' },
+        { id: '1974E', contestId: 1974, index: 'E', name: 'Money Buys Happiness', rating: 1800, idea: 'Dual value-indexed knapsack' },
+        { id: '1955F', contestId: 1955, index: 'F', name: 'Unfair Game', rating: 1800, idea: 'Parity + 3D state DP' },
+        { id: '1879D', contestId: 1879, index: 'D', name: 'Sum of XOR Functions', rating: 1700, idea: 'Bitwise prefix contribution DP' }
+      ],
+      graphs: [
+        { id: '1829E', contestId: 1829, index: 'E', name: 'The Lakes', rating: 1100, idea: 'Grid DFS connected components' },
+        { id: '1857F', contestId: 1857, index: 'F', name: 'Sum and Product / Graph', rating: 1600, idea: 'Bipartite / component count' },
+        { id: '1899F', contestId: 1899, index: 'F', name: "Alex's whims", rating: 1600, idea: 'Constructive tree re-rooting' },
+        { id: '1927F', contestId: 1927, index: 'F', name: 'Microcycle', rating: 1900, idea: 'Descending DSU + BFS path' },
+        { id: '1872F', contestId: 1872, index: 'F', name: 'Selling a Menagerie', rating: 1800, idea: 'Functional graph cycle + topo' }
+      ]
+    };
+    let activeBootcamp = 'greedy';
+
+    function renderBootcamps() {
+      const list = BOOTCAMPS[activeBootcamp] || BOOTCAMPS.greedy;
+      const solvedSet = new Set(userState.solvedList || []);
+      document.getElementById('bootcamp-list').innerHTML = list.map((p, idx) => {
+        const done = solvedSet.has(p.id);
+        return `
+          <div class="p-3 rounded-xl bg-void-950/90 border ${done ? 'border-emerald-400/50 bg-emerald-500/5' : 'border-slate-800'} flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-[11px] font-bold shrink-0 ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-void-900 text-cyan-300 border border-slate-700'}">${done ? '✓' : idx + 1}</span>
+              <div class="min-w-0">
+                <a href="https://codeforces.com/problemset/problem/${p.contestId}/${p.index}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-cyan-300 truncate block">${p.id} · ${p.name} ↗</a>
+                <span class="text-[10px] text-slate-400">${p.idea}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono text-[11px] font-bold text-amber-300">${p.rating}</span>
+              ${!done ? `<button data-bc-solve="${p.id}" type="button" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">AC</button>` : '<span class="text-[10px] font-mono text-emerald-300 font-bold">Mastered</span>'}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('bootcamp-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bc]');
+      if (!btn) return;
+      activeBootcamp = btn.dataset.bc;
+      document.querySelectorAll('.bc-tab').forEach(b => {
+        const on = b.dataset.bc === activeBootcamp;
+        b.className = `bc-tab px-2.5 py-1 rounded-full text-[11px] ${on ? 'font-bold bg-cyan-400 text-void-950' : 'font-semibold bg-void-950 border border-slate-700 text-slate-300'}`;
+      });
+      renderBootcamps();
+    });
+
+    document.getElementById('bootcamp-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bc-solve]');
+      if (!btn) return;
+      const pid = btn.dataset.bcSolve;
+      if (!userState.solvedList.includes(pid)) userState.solvedList.push(pid);
+      awardXP(85, `Bootcamp milestone ${pid} mastered!`);
+    });
+
+    function renderUpsolveDebt() {
+      const solvedSet = new Set(userState.solvedList || []);
+      const debt = (userState.upsolveDebt || []).filter(d => !solvedSet.has(d.id));
+      document.getElementById('debt-count').textContent = `${debt.length} due`;
+      document.getElementById('upsolve-debt-list').innerHTML = debt.length ? debt.map(d => `
+        <div class="p-2.5 rounded-xl bg-void-950/90 border border-rose-500/25 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <a href="https://codeforces.com/problemset/problem/${d.contestId}/${d.index}" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-cyan-300 truncate block">${d.id} · ${d.name} ↗</a>
+            <div class="text-[10px] text-slate-400">${d.round} · Rating ${d.rating}</div>
+          </div>
+          <button data-debt-pay="${d.id}" type="button" class="px-2.5 py-1 rounded-full bg-rose-500 hover:bg-rose-400 text-white text-[10px] font-bold shrink-0">Upsolved</button>
+        </div>`).join('') : '<div class="text-xs text-emerald-300 font-semibold p-2">Zero Upsolve Debt — clean contest discipline!</div>';
+    }
+
+    document.getElementById('upsolve-debt-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-debt-pay]');
+      if (!btn) return;
+      const pid = btn.dataset.debtPay;
+      if (!userState.solvedList.includes(pid)) userState.solvedList.push(pid);
+      awardXP(110, `Paid off Contest Upsolve Debt (${pid})!`);
+    });
+
+    function renderStallTracker() {
+      const reasons = userState.stallReasons || { 'Missed Observation': 1 };
+      const top = Object.entries(reasons).sort((a, b) => b[1] - a[1])[0];
+      const total = Object.values(reasons).reduce((s, v) => s + v, 0) || 1;
+      const pct = Math.round((top[1] / total) * 100);
+      const tips = {
+        'Unknown Technique': 'Focus on Progressive Topic Bootcamps before timed gates.',
+        'Missed Observation': 'Do 3 Read-Only Pattern Sprints + use the First 10 Min Attack Playbook.',
+        'Impl Bug': 'Run 30s Boilerplate Cloze Drills & write clean helper functions.',
+        'Edge Case': 'Clear 2 Counterexample Hack Trials & test N=1 / overflow before submit.',
+        'Time Pressure': 'Run 20-Min Zero-WA Speed Sprints to cut A/B solve time.'
+      };
+      document.getElementById('top-stall-badge').textContent = `${top[0]} (${pct}%)`;
+      document.getElementById('stall-prescription').textContent = `Fix: ${tips[top[0]] || tips['Missed Observation']}`;
+    }
+
+    document.getElementById('stall-tag-buttons').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-stall]');
+      if (!btn) return;
+      const k = btn.dataset.stall;
+      userState.stallReasons = userState.stallReasons || {};
+      userState.stallReasons[k] = (userState.stallReasons[k] || 0) + 1;
+      persistState();
+      renderStallTracker();
+      showSystemAlert(`Logged stall cause: ${k}. Training focus updated.`, 'info');
+    });
+
+    // ==================== PENALTY ZONE HARD LOCKOUT & HABIT RESULTS ENGINE ====================
+    let penState = { t1: false, t2: false, t3: false };
+    let recallIdx = 0;
+
+    function openPenaltyZone() {
+      penState = { t1: false, t2: false, t3: false };
+      userState.penaltyActive = true;
+      persistState();
+      const ov = document.getElementById('penalty-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      document.getElementById('pen-shield-cnt').textContent = userState.streakShields || 0;
+      document.getElementById('pen-shield-btn').disabled = (userState.streakShields || 0) <= 0;
+      document.getElementById('pen-commit-input').value = '';
+      document.getElementById('pen-t3-status').textContent = 'Required';
+      document.getElementById('pen-t3-status').className = 'font-mono text-[10px] text-rose-300';
+
+      // Task 1: Embedded Pattern Sprint
+      const q = SPRINT_QUESTIONS[Math.floor(Math.random() * SPRINT_QUESTIONS.length)];
+      document.getElementById('pen-task-1').innerHTML = `
+        <div class="flex items-center justify-between"><span class="font-bold text-white">1. Quick Pattern Recognition</span><span id="pen-t1-status" class="font-mono text-[10px] text-rose-300">Required</span></div>
+        <p class="text-slate-300"><strong>${q.title}</strong> (${q.constraints}): ${q.prompt}</p>
+        <div class="grid grid-cols-1 gap-1.5">
+          ${q.options.map((o, i) => `<button data-pen-q="${i}" type="button" class="text-left px-3 py-1.5 rounded-xl bg-void-900 border border-slate-700 text-slate-200 hover:border-cyan-400 transition">${o}</button>`).join('')}
+        </div>`;
+      document.getElementById('pen-task-1').querySelectorAll('[data-pen-q]').forEach(btn => btn.addEventListener('click', () => {
+        if (penState.t1) return;
+        if (Number(btn.dataset.penQ) === q.correct) {
+          penState.t1 = true;
+          btn.classList.add('border-emerald-400', 'bg-emerald-500/20');
+          document.getElementById('pen-t1-status').textContent = 'Cleared ✓';
+          document.getElementById('pen-t1-status').className = 'font-mono text-[10px] text-emerald-300 font-bold';
+          playSystemSFX('ac');
+          updatePenaltyProgress();
+        } else {
+          btn.classList.add('border-rose-500');
+          playSystemSFX('warn');
+        }
+      }));
+
+      // Task 2: Embedded Hack Bug Check
+      const h = HACK_CHALLENGES[1];
+      document.getElementById('pen-task-2').innerHTML = `
+        <div class="flex items-center justify-between"><span class="font-bold text-white">2. Break This Buggy Code</span><span id="pen-t2-status" class="font-mono text-[10px] text-rose-300">Required</span></div>
+        <pre class="p-2.5 rounded-xl font-mono text-[11px] overflow-x-auto">${h.code}</pre>
+        <div class="flex gap-2">
+          <input id="pen-hack-in" type="text" placeholder="${h.placeholder}" class="flex-1 px-3 py-1.5 text-xs font-mono rounded-xl bg-void-900 border border-slate-700 text-white" />
+          <button id="pen-hack-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500 text-white font-bold text-xs">Hack</button>
+        </div>`;
+      document.getElementById('pen-hack-btn').addEventListener('click', () => {
+        const res = h.validator(document.getElementById('pen-hack-in').value);
+        if (res.ok) {
+          penState.t2 = true;
+          document.getElementById('pen-t2-status').textContent = 'Hacked ✓';
+          document.getElementById('pen-t2-status').className = 'font-mono text-[10px] text-emerald-300 font-bold';
+          playSystemSFX('ac');
+          updatePenaltyProgress();
+        } else {
+          showSystemAlert(res.msg, 'warn');
+        }
+      });
+
+      updatePenaltyProgress();
+    }
+
+    function updatePenaltyProgress() {
+      const done = [penState.t1, penState.t2, penState.t3].filter(Boolean).length;
+      document.getElementById('penalty-prog-text').textContent = `${done} / 3 Cleared`;
+      document.getElementById('penalty-prog-bar').style.width = `${Math.round((done / 3) * 100)}%`;
+      document.getElementById('pen-escape-btn').disabled = done < 3;
+    }
+
+    document.getElementById('pen-commit-btn').addEventListener('click', () => {
+      const txt = document.getElementById('pen-commit-input').value.trim();
+      if (txt.length < 10) { showSystemAlert('Write a concrete commitment (10+ characters).', 'warn'); return; }
+      penState.t3 = true;
+      userState.journal.unshift({ id: Date.now(), cat: 'Idea', note: `[Penalty Commitment] ${txt}`, date: 'Today' });
+      document.getElementById('pen-t3-status').textContent = 'Locked In ✓';
+      document.getElementById('pen-t3-status').className = 'font-mono text-[10px] text-emerald-300 font-bold';
+      playSystemSFX('ac');
+      updatePenaltyProgress();
+    });
+
+    document.getElementById('pen-shield-btn').addEventListener('click', () => {
+      if ((userState.streakShields || 0) <= 0) return;
+      userState.streakShields--;
+      userState.penaltyActive = false;
+      userState.lastActiveDate = todayKey();
+      persistState(true);
+      document.getElementById('penalty-overlay').classList.add('hidden');
+      document.getElementById('penalty-overlay').classList.remove('flex');
+      renderAll();
+      showSystemAlert('Streak Shield consumed! Penalty Zone bypassed.', 'info');
+    });
+
+    document.getElementById('pen-escape-btn').addEventListener('click', () => {
+      userState.penaltyActive = false;
+      userState.lastActiveDate = todayKey();
+      userState.streakDays = Math.max(1, userState.streakDays);
+      persistState(true);
+      document.getElementById('penalty-overlay').classList.add('hidden');
+      document.getElementById('penalty-overlay').classList.remove('flex');
+      awardXP(100, 'Survived the Penalty Zone! All Gates unlocked.');
+    });
+
+    document.getElementById('trigger-penalty-demo-btn').addEventListener('click', openPenaltyZone);
+
+    function renderHabitAndRecall() {
+      const mult = getStreakMultiplier();
+      document.getElementById('streak-mult-badge').textContent = `${mult}× XP`;
+      document.getElementById('habit-mult-text').textContent = `${mult}× XP`;
+
+      const weekly = userState.weeklySolves || 0;
+      const goal = 14;
+      document.getElementById('weekly-goal-text').textContent = `${weekly} / ${goal} solves`;
+      document.getElementById('weekly-goal-bar').style.width = `${Math.min(100, Math.round((weekly / goal) * 100))}%`;
+
+      const base = userState.baselineRating || userState.rating;
+      const gain = userState.rating - base;
+      const gEl = document.getElementById('baseline-growth-text');
+      gEl.textContent = `${gain >= 0 ? '+' : ''}${gain} rating`;
+      gEl.className = `text-base font-mono font-extrabold mt-0.5 ${gain >= 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+
+      const nextRanks = [1200, 1400, 1600, 1900, 2100, 2400];
+      const rankNames = { 1200: 'Pupil', 1400: 'Specialist', 1600: 'Expert', 1900: 'Candidate Master', 2100: 'Master', 2400: 'Grandmaster' };
+      const nextR = nextRanks.find(r => r > userState.rating) || 2600;
+      document.getElementById('next-rank-countdown').textContent = `${nextR - userState.rating} pts to ${rankNames[nextR] || 'IGM'}`;
+
+      const notes = userState.journal && userState.journal.length ? userState.journal : [{ cat: 'Habit', note: 'Always check N=1 and 64-bit integer overflow before submitting.' }];
+      const cur = notes[recallIdx % notes.length];
+      document.getElementById('flash-recall-card').innerHTML = `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 mr-1.5">${cur.cat}</span>${cur.note}`;
+    }
+
+    document.getElementById('next-recall-btn').addEventListener('click', () => { recallIdx++; renderHabitAndRecall(); });
+
+    // ==================== SPEED & RANK BOOSTERS ENGINE ====================
+    // 1. Live Upcoming Codeforces Contests + Pre-Contest Ritual
+    async function loadUpcomingContests() {
+      const box = document.getElementById('upcoming-contests-list');
+      if (!box) return;
+      const fallback = [
+        { id: 2050, name: 'Codeforces Round (Div. 2)', relSec: 86400 * 2 + 14400 },
+        { id: 2051, name: 'Codeforces Round (Div. 3)', relSec: 86400 * 5 + 7200 },
+        { id: 2052, name: 'Educational Codeforces Round', relSec: 86400 * 8 + 3600 }
+      ];
+      let list = fallback;
+      try {
+        const res = await fetch('https://codeforces.com/api/contest.list?gym=false');
+        const data = await res.json();
+        if (data.status === 'OK' && Array.isArray(data.result)) {
+          const upcoming = data.result
+            .filter(c => c.phase === 'BEFORE' && c.relativeTimeSeconds < 0)
+            .sort((a, b) => b.relativeTimeSeconds - a.relativeTimeSeconds)
+            .slice(0, 3)
+            .map(c => ({ id: c.id, name: c.name, relSec: Math.abs(c.relativeTimeSeconds) }));
+          if (upcoming.length) list = upcoming;
+        }
+      } catch (_) {}
+
+      box.innerHTML = list.map(c => {
+        const days = Math.floor(c.relSec / 86400);
+        const hrs = Math.floor((c.relSec % 86400) / 3600);
+        return `
+          <div class="p-3 rounded-2xl bg-void-950/90 border border-slate-800 flex flex-col justify-between gap-2">
+            <div class="font-bold text-white leading-snug">${c.name}</div>
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-cyan-300 font-bold">In ${days}d ${hrs}h</span>
+              <a href="https://codeforces.com/contests/${c.id}" target="_blank" rel="noopener noreferrer" class="text-purple-300 hover:underline font-sans font-semibold">Register ↗</a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('pre-contest-ritual-btn').addEventListener('click', () => {
+      const topNotes = (userState.journal || []).slice(0, 3);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div><span class="text-[10px] font-mono uppercase text-cyan-300 font-bold">PRE-CONTEST RITUAL</span><h3 class="text-base font-extrabold text-white mt-0.5">20-Minute Rated Round Warmup</h3></div>
+          <button onclick="closeModal()" class="p-1.5 rounded-full bg-void-950 text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-void-950/90 border border-amber-500/30 text-xs space-y-1.5 mb-4">
+          <div class="font-bold text-amber-300">Your Top Pre-Contest Guardrails:</div>
+          ${topNotes.map(n => `<div class="text-slate-300">• <strong>[${n.cat}]</strong> ${n.note}</div>`).join('')}
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal()" class="px-3.5 py-1.5 rounded-full bg-void-900 text-slate-300 text-xs font-semibold">Cancel</button>
+          <button id="start-ritual-now-btn" type="button" class="px-4 py-1.5 rounded-full bg-cyan-400 text-void-950 font-bold text-xs">Start 20m Warmup Gate →</button>
+        </div>
+      `);
+      document.getElementById('start-ritual-now-btn').addEventListener('click', () => {
+        runtime.mashup.mode = 'warmup';
+        generateMashup();
+        closeModal();
+        switchTab('arena');
+        playSystemSFX('ac');
+        showSystemAlert('Pre-Contest Warmup Capsule ready! Stay calm and zero-WA.', 'success');
+      });
+    });
+
+    // 2. 4-Phase Time-Split Stopwatch (Read -> Idea -> Code -> Debug)
+    const phaseTracker = { active: 'read', sec: { read: 0, idea: 0, code: 0, debug: 0 } };
+    function renderPhaseBars() {
+      const box = document.getElementById('phase-bars');
+      if (!box) return;
+      const total = Math.max(1, phaseTracker.sec.read + phaseTracker.sec.idea + phaseTracker.sec.code + phaseTracker.sec.debug);
+      const meta = [
+        ['read', 'Read', 'text-cyan-300'],
+        ['idea', 'Idea', 'text-purple-300'],
+        ['code', 'Code', 'text-emerald-300'],
+        ['debug', 'Debug', 'text-rose-300']
+      ];
+      box.innerHTML = meta.map(([k, lbl, cls]) => {
+        const s = phaseTracker.sec[k];
+        const pct = Math.round((s / total) * 100);
+        const mins = `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+        return `<div class="p-2.5 rounded-xl bg-void-950/90 border ${phaseTracker.active === k ? 'border-cyan-400/60' : 'border-slate-800'}"><div class="flex justify-between"><span class="font-bold ${cls}">${lbl}</span><span class="text-slate-400">${pct}%</span></div><div class="text-white font-bold mt-0.5">${mins}</div></div>`;
+      }).join('');
+    }
+    setInterval(() => {
+      if (runtime.mashup.running) {
+        phaseTracker.sec[phaseTracker.active]++;
+        renderPhaseBars();
+      }
+    }, 1000);
+    document.getElementById('phase-buttons').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-phase]');
+      if (!btn) return;
+      phaseTracker.active = btn.dataset.phase;
+      document.querySelectorAll('.phase-btn').forEach(b => {
+        const on = b.dataset.phase === phaseTracker.active;
+        b.className = `phase-btn px-3 py-1 rounded-full text-xs ${on ? 'font-bold bg-cyan-400 text-void-950' : 'font-semibold bg-void-950 border border-slate-700 text-slate-300'}`;
+      });
+      renderPhaseBars();
+    });
+    document.getElementById('phase-reset-btn').addEventListener('click', () => {
+      phaseTracker.sec = { read: 0, idea: 0, code: 0, debug: 0 };
+      renderPhaseBars();
+    });
+
+    // 3. Official Rank-Up Promotion Exams
+    document.getElementById('promo-exams-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-promo]');
+      if (!btn) return;
+      const cfg = {
+        pupil: { name: 'Pupil Exam (1200)', dur: 5400 },
+        specialist: { name: 'Specialist Exam (1400)', dur: 6000 },
+        expert: { name: 'Expert Exam (1600)', dur: 6300 },
+        cm: { name: 'Candidate Master Exam (1900)', dur: 7200 }
+      }[btn.dataset.promo];
+      runtime.mashup.mode = 'balanced';
+      generateMashup();
+      runtime.mashup.totalSeconds = cfg.dur;
+      runtime.mashup.secondsLeft = cfg.dur;
+      renderArena();
+      playSystemSFX('levelup');
+      showSystemAlert(`${cfg.name} loaded! Clear 3/4 problems with <= 2 WAs to pass.`, 'levelup');
+    });
+
+    // 4. Template Speed-Coding Arena
+    const SPEED_TEMPLATES = {
+      dsu: `struct DSU {
+  vector<int> p;
+  DSU(int n): p(n+1) { iota(p.begin(), p.end(), 0); }
+  int find(int x) { return p[x]==x ? x : p[x]=find(p[x]); }
+};`,
+      bit: `void add(int i, int v) {
+  for (; i <= n; i += i & -i) bit[i] += v;
+}
+int sum(int i) {
+  int s = 0; for (; i > 0; i -= i & -i) s += bit[i]; return s;
+}`,
+      modpow: `long long modpow(long long a, long long e, long long m) {
+  long long r = 1;
+  for (; e > 0; e >>= 1) { if (e & 1) r = r * a % m; a = a * a % m; }
+  return r;
+}`,
+      bs: `int lo = 0, hi = n;
+while (lo < hi) {
+  int mid = lo + (hi - lo) / 2;
+  if (ok(mid)) hi = mid; else lo = mid + 1;
+}`
+    };
+    let tplStart = null, tplTimer = null, tplDone = false;
+
+    function loadSpeedTemplate() {
+      const k = document.getElementById('speed-tpl-select').value;
+      document.getElementById('speed-tpl-target').textContent = SPEED_TEMPLATES[k];
+      document.getElementById('speed-tpl-input').value = '';
+      clearInterval(tplTimer); tplStart = null; tplDone = false;
+      document.getElementById('speed-tpl-time').textContent = '0.0s';
+      document.getElementById('speed-tpl-acc').textContent = '100%';
+      let best = '--';
+      try { const b = localStorage.getItem('cf_ascend_tpl_best_' + k); if (b) best = b + 's'; } catch (_) {}
+      document.getElementById('speed-tpl-best').textContent = best;
+    }
+
+    document.getElementById('speed-tpl-select').addEventListener('change', loadSpeedTemplate);
+    document.getElementById('speed-tpl-reset').addEventListener('click', loadSpeedTemplate);
+    document.getElementById('speed-tpl-input').addEventListener('input', (e) => {
+      if (tplDone) return;
+      const k = document.getElementById('speed-tpl-select').value;
+      const target = SPEED_TEMPLATES[k];
+      const val = e.target.value;
+      if (!tplStart && val.length > 0) {
+        tplStart = Date.now();
+        tplTimer = setInterval(() => {
+          document.getElementById('speed-tpl-time').textContent = ((Date.now() - tplStart) / 1000).toFixed(1) + 's';
+        }, 100);
+      }
+      let match = 0;
+      for (let i = 0; i < val.length; i++) if (val[i] === target[i]) match++;
+      const acc = val.length ? Math.round((match / val.length) * 100) : 100;
+      document.getElementById('speed-tpl-acc').textContent = `${acc}%`;
+      if (val === target) {
+        tplDone = true;
+        clearInterval(tplTimer);
+        const elapsed = ((Date.now() - tplStart) / 1000).toFixed(1);
+        document.getElementById('speed-tpl-time').textContent = elapsed + 's';
+        try {
+          const prev = parseFloat(localStorage.getItem('cf_ascend_tpl_best_' + k) || '9999');
+          if (parseFloat(elapsed) < prev) localStorage.setItem('cf_ascend_tpl_best_' + k, elapsed);
+        } catch (_) {}
+        document.getElementById('speed-tpl-best').textContent = elapsed + 's';
+        awardXP(40, `Template Speed-Run (${k.toUpperCase()}) in ${elapsed}s!`);
+      }
+    });
+
+    // 5. Mental Dry-Run Boundary Trace Drills
+    const DRYRUN_DRILLS = [
+      { code: `int x = 1;
+for (int i = 0; i < 4; i++) x = (x * 2) % 7;
+cout << x;`, ans: '2', hint: '1 -> 2 -> 4 -> 1 -> 2' },
+      { code: `vector<int> a = {3, 1, 4};
+int s = 0;
+for (int i = 0; i + 1 < a.size(); i++) s += abs(a[i] - a[i+1]);
+cout << s;`, ans: '5', hint: '|3-1| + |1-4| = 2 + 3 = 5' },
+      { code: `int n = 10, cnt = 0;
+while (n > 0) { cnt += (n & 1); n >>= 1; }
+cout << cnt;`, ans: '2', hint: '10 in binary is 1010 -> 2 set bits' },
+      { code: `int a = -5;
+cout << ((a % 3) + 3) % 3;`, ans: '1', hint: '(-5 % 3) = -2; (-2 + 3) % 3 = 1' }
+    ];
+    let dryIdx = 0, drySolved = 0;
+
+    function renderDryRun() {
+      const d = DRYRUN_DRILLS[dryIdx % DRYRUN_DRILLS.length];
+      document.getElementById('dryrun-score').textContent = `${drySolved} / ${DRYRUN_DRILLS.length}`;
+      document.getElementById('dryrun-container').innerHTML = `
+        <pre class="p-3 rounded-2xl font-mono text-[11px] overflow-x-auto">${d.code}</pre>
+        <div id="dryrun-msg" class="text-xs font-medium min-h-[1.25rem]"></div>`;
+    }
+    document.getElementById('dryrun-check-btn').addEventListener('click', () => {
+      const d = DRYRUN_DRILLS[dryIdx % DRYRUN_DRILLS.length];
+      const val = document.getElementById('dryrun-input').value.trim();
+      const msg = document.getElementById('dryrun-msg');
+      if (val === d.ans) {
+        drySolved = Math.min(DRYRUN_DRILLS.length, drySolved + 1);
+        msg.innerHTML = `<span class="text-emerald-400">Exact! ${d.hint}</span>`;
+        awardXP(35, 'Mental Dry-Run Trace passed!');
+      } else {
+        playSystemSFX('warn');
+        msg.innerHTML = `<span class="text-rose-400">Not ${val || '?'}. Trace step by step!</span>`;
+      }
+    });
+    document.getElementById('dryrun-next-btn').addEventListener('click', () => { dryIdx++; document.getElementById('dryrun-input').value = ''; renderDryRun(); });
+
     // ==================== LIGHT / DARK LIQUID GLASS THEME ====================
     function applyGlassTheme(isDark) {
       runtime.isDarkGlass = isDark;
@@ -3673,9 +4613,12 @@
     generateMashup();
     fetchGuildLeaderboard();
     loadLiveCFProblemset();
+    loadUpcomingContests();
+    loadSpeedTemplate();
     renderAll();
     applyGlassTheme(runtime.isDarkGlass);
     initSupabaseClient();
+    if (userState.penaltyActive) openPenaltyZone();
   </script>
 </body>
 </html>
