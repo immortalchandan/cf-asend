@@ -300,7 +300,7 @@
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-mono text-[10px] font-extrabold tracking-widest uppercase">MISSED DAY · RECOVERY LOCK</span>
           <h2 class="text-xl font-extrabold text-white mt-1.5">Streak Broken — Complete Recovery Tasks</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Contests and practice tabs are temporarily locked after a missed day. Complete these 3 short recovery tasks to unlock.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Contests and practice tabs are temporarily locked after a missed day. Complete these 2 short recovery tasks to unlock.</p>
         </div>
       </div>
 
@@ -308,7 +308,7 @@
       <div class="space-y-1">
         <div class="flex justify-between text-xs font-mono">
           <span class="text-rose-300 font-bold">Recovery Progress</span>
-          <span id="penalty-prog-text" class="text-white font-bold">0 / 3 Cleared</span>
+          <span id="penalty-prog-text" class="text-white font-bold">0 / 2 Cleared</span>
         </div>
         <div class="h-2 rounded-full bg-void-950 overflow-hidden">
           <div id="penalty-prog-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
@@ -318,13 +318,10 @@
       <!-- Task 1: Quick Pattern Recognition -->
       <div id="pen-task-1" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs"></div>
 
-      <!-- Task 2: Quick Counterexample Hack -->
-      <div id="pen-task-2" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs"></div>
-
-      <!-- Task 3: Accountability Reflection -->
+      <!-- Task 2: Accountability Reflection -->
       <div id="pen-task-3" class="p-4 rounded-2xl bg-void-950/90 border border-slate-800 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-white">3. Accountability Commitment</span>
+          <span class="font-bold text-white">2. Accountability Commitment</span>
           <span id="pen-t3-status" class="font-mono text-[10px] text-rose-300">Required</span>
         </div>
         <p class="text-slate-400">Write one specific thing you will focus on in today's session (min 10 chars):</p>
@@ -491,7 +488,7 @@
               <span id="streak-mult-badge" class="font-mono font-bold text-amber-300" data-tip="Consecutive daily streaks multiply all XP you earn (up to 2.0× XP)!">1.25× XP</span>
               <span class="text-white/25">|</span>
               <span id="dq-auto-status" class="font-mono text-cyan-200">Auto-Tracking</span>
-              <button id="trigger-penalty-demo-btn" type="button" data-tip="Preview the Solo Leveling Penalty Zone lockout triggered whenever you miss a full day." class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[10px] font-bold transition">Test Recovery Lock</button>
+              <button id="trigger-penalty-demo-btn" type="button" data-tip="Preview the Recovery Lock triggered whenever you miss a full day." class="px-2 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-[10px] font-bold transition">Test Recovery Lock</button>
             </div>
             <button id="verify-dq-cf-btn" type="button" class="px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold text-xs transition flex items-center gap-1.5">
               <i data-lucide="radar" class="w-3.5 h-3.5 text-cyan-300"></i> <span>Auto-Check CF AC</span>
@@ -4219,11 +4216,11 @@
     });
 
     // ==================== PENALTY ZONE HARD LOCKOUT & HABIT RESULTS ENGINE ====================
-    let penState = { t1: false, t2: false, t3: false };
+    let penState = { t1: false, t3: false };
     let recallIdx = 0;
 
     function openPenaltyZone() {
-      penState = { t1: false, t2: false, t3: false };
+      penState = { t1: false, t3: false };
       userState.penaltyActive = true;
       persistState();
       const ov = document.getElementById('penalty-overlay');
@@ -4258,36 +4255,14 @@
         }
       }));
 
-      // Task 2: Embedded Hack Bug Check
-      const h = HACK_CHALLENGES[1];
-      document.getElementById('pen-task-2').innerHTML = `
-        <div class="flex items-center justify-between"><span class="font-bold text-white">2. Break This Buggy Code</span><span id="pen-t2-status" class="font-mono text-[10px] text-rose-300">Required</span></div>
-        <pre class="p-2.5 rounded-xl font-mono text-[11px] overflow-x-auto">${h.code}</pre>
-        <div class="flex gap-2">
-          <input id="pen-hack-in" type="text" placeholder="${h.placeholder}" class="flex-1 px-3 py-1.5 text-xs font-mono rounded-xl bg-void-900 border border-slate-700 text-white" />
-          <button id="pen-hack-btn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500 text-white font-bold text-xs">Hack</button>
-        </div>`;
-      document.getElementById('pen-hack-btn').addEventListener('click', () => {
-        const res = h.validator(document.getElementById('pen-hack-in').value);
-        if (res.ok) {
-          penState.t2 = true;
-          document.getElementById('pen-t2-status').textContent = 'Hacked ✓';
-          document.getElementById('pen-t2-status').className = 'font-mono text-[10px] text-emerald-300 font-bold';
-          playSystemSFX('ac');
-          updatePenaltyProgress();
-        } else {
-          showSystemAlert(res.msg, 'warn');
-        }
-      });
-
       updatePenaltyProgress();
     }
 
     function updatePenaltyProgress() {
-      const done = [penState.t1, penState.t2, penState.t3].filter(Boolean).length;
-      document.getElementById('penalty-prog-text').textContent = `${done} / 3 Cleared`;
-      document.getElementById('penalty-prog-bar').style.width = `${Math.round((done / 3) * 100)}%`;
-      document.getElementById('pen-escape-btn').disabled = done < 3;
+      const done = [penState.t1, penState.t3].filter(Boolean).length;
+      document.getElementById('penalty-prog-text').textContent = `${done} / 2 Cleared`;
+      document.getElementById('penalty-prog-bar').style.width = `${Math.round((done / 2) * 100)}%`;
+      document.getElementById('pen-escape-btn').disabled = done < 2;
     }
 
     document.getElementById('pen-commit-btn').addEventListener('click', () => {
@@ -4310,7 +4285,7 @@
       document.getElementById('penalty-overlay').classList.add('hidden');
       document.getElementById('penalty-overlay').classList.remove('flex');
       renderAll();
-      showSystemAlert('Streak Shield consumed! Penalty Zone bypassed.', 'info');
+      showSystemAlert('Streak Shield used! Recovery Lock bypassed.', 'info');
     });
 
     document.getElementById('pen-escape-btn').addEventListener('click', () => {
@@ -4320,7 +4295,7 @@
       persistState(true);
       document.getElementById('penalty-overlay').classList.add('hidden');
       document.getElementById('penalty-overlay').classList.remove('flex');
-      awardXP(100, 'Survived the Penalty Zone! All Gates unlocked.');
+      awardXP(100, 'Recovery Lock cleared! Dashboard unlocked.');
     });
 
     document.getElementById('trigger-penalty-demo-btn').addEventListener('click', openPenaltyZone);
